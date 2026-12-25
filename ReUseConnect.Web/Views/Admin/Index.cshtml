@@ -1,0 +1,37 @@
+﻿@model ReUseConnect.Web.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="row g-3">
+    <div class="col-md-3">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Pending NGO Verifications</div>
+            <div class="display-6 fw-bold my-2" style="color: var(--reuse-green);">@Model.PendingOrganizations</div>
+            <a asp-action="Organizations" class="btn btn-outline-success btn-sm mt-auto">Review NGOs</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Open Reports</div>
+            <div class="display-6 fw-bold my-2 text-danger">@Model.OpenReports</div>
+            <a asp-action="Reports" class="btn btn-outline-danger btn-sm mt-auto">Review Reports</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Total Listings</div>
+            <div class="display-6 fw-bold my-2">@Model.TotalProducts</div>
+            <a asp-action="Products" class="btn btn-outline-secondary btn-sm mt-auto">Manage Listings</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Total Users</div>
+            <div class="display-6 fw-bold my-2">@Model.TotalUsers</div>
+            <a asp-action="Users" class="btn btn-outline-secondary btn-sm mt-auto">Manage Users</a>
+        </div>
+    </div>
+</div>

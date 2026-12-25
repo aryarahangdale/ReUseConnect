@@ -1,8 +1,58 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 rounded-4 border" style="background: var(--reuse-pale);">
+    <div class="col-lg-8 py-3">
+        <h1 class="display-5 fw-bold" style="color: var(--reuse-dark);">ReUseConnect</h1>
+        <p class="lead text-muted mb-4">
+            Reuse, resell, and redistribute usable resources by connecting individuals with verified NGOs through secure requests, private chat, and consent-based contact sharing.
+        </p>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Messages" asp-action="Index" class="btn btn-success">Open Messages</a>
+                <a asp-controller="Notifications" asp-action="Index" class="btn btn-outline-success">Notifications</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-dark">Admin Dashboard</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-success">Register</a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-success">Login</a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold" style="color: var(--reuse-green);">1. List Resources</h5>
+            <p class="text-muted small mb-0">
+                Individuals post reusable items for donation or affordable resale across categories like furniture, electronics, books, and medical equipment.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold" style="color: var(--reuse-green);">2. Connect with Verified NGOs</h5>
+            <p class="text-muted small mb-0">
+                Admins verify NGO registrations before organizations browse listings and send interest requests to item owners.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold" style="color: var(--reuse-green);">3. Chat &amp; Mutual Consent</h5>
+            <p class="text-muted small mb-0">
+                Both parties coordinate privately inside the app; email and phone numbers remain hidden until both sides approve sharing.
+            </p>
+        </div>
+    </div>
 </div>
