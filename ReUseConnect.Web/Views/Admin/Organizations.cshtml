@@ -1,0 +1,80 @@
+﻿@using ReUseConnect.Web.Models.Enums
+@model List<ReUseConnect.Web.Models.Organization>
+@{
+    ViewData["Title"] = "NGO Verification Queue";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">NGO Verification Queue</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card p-4 text-center text-muted">No NGO organizations submitted yet.</div>
+}
+else
+{
+    <div class="card p-3 table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Organization</th>
+                    <th>Reg. No.</th>
+                    <th>Account</th>
+                    <th>Document</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var org in Model)
+                {
+                    var badgeClass = org.VerificationStatus switch
+                    {
+                        VerificationStatus.Verified => "bg-success",
+                        VerificationStatus.Rejected => "bg-danger",
+                        _ => "bg-warning text-dark"
+                    };
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@org.OrganizationName</div>
+                            <div class="small text-muted">@org.Address</div>
+                        </td>
+                        <td>@org.RegistrationNumber</td>
+                        <td>@(org.User?.Email ?? org.UserId)</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(org.DocumentPath) && org.DocumentPath.StartsWith("/"))
+                            {
+                                <a href="@org.DocumentPath" target="_blank" rel="noopener">View</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">None</span>
+                            }
+                        </td>
+                        <td><span class="badge @badgeClass">@org.VerificationStatus</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                @if (org.VerificationStatus != VerificationStatus.Verified)
+                                {
+                                    <form asp-action="VerifyOrganization" method="post">
+                                        <input type="hidden" name="id" value="@org.Id" />
+                                        <button type="submit" class="btn btn-success btn-sm">Verify</button>
+                                    </form>
+                                }
+                                @if (org.VerificationStatus != VerificationStatus.Rejected)
+                                {
+                                    <form asp-action="RejectOrganization" method="post">
+                                        <input type="hidden" name="id" value="@org.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

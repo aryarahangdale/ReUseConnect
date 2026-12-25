@@ -1,0 +1,95 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<ReUseConnect.Web.Models.ApplicationUser> UserManager
+@model ReUseConnect.Web.Models.MessageThreadViewModel
+@{
+    ViewData["Title"] = "Conversation";
+    var currentUserId = UserManager.GetUserId(User);
+    var otherName = !string.IsNullOrWhiteSpace(Model.OtherParty?.FullName)
+        ? Model.OtherParty.FullName
+        : (Model.OtherParty?.UserName ?? "Participant");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="mb-0">@(Model.Request.Product?.ProductName ?? "Conversation")</h3>
+        <div class="text-muted small">Chat with @otherName &bull; Request status: @Model.Request.Status</div>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Messages</a>
+</div>
+
+<div class="card p-3 mb-3" style="background: var(--reuse-pale);">
+    <h6 class="fw-bold mb-2">Contact Sharing (Two-Way Consent)</h6>
+    @if (Model.BothApprovedContact)
+    {
+        <div class="small mb-2 text-success fw-semibold">Unlocked — both parties approved sharing contact details:</div>
+        <div class="small">
+            <strong>Email:</strong> @(Model.OtherParty?.Email ?? "Not provided") &nbsp;|&nbsp;
+            <strong>Phone:</strong> @(string.IsNullOrWhiteSpace(Model.OtherParty?.PhoneNumber) ? "Not provided" : Model.OtherParty.PhoneNumber)
+        </div>
+        <form asp-action="RevokeContactShare" method="post" class="mt-2">
+            <input type="hidden" name="id" value="@Model.Request.Id" />
+            <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw My Approval</button>
+        </form>
+    }
+    else
+    {
+        <div class="small text-muted mb-2">
+            Email and phone numbers stay hidden until <strong>both</strong> parties approve.
+            <br />
+            Your status: <strong>@(Model.IApprovedContact ? "Approved" : "Not approved")</strong> &bull;
+            @otherName: <strong>@(Model.OtherApprovedContact ? "Approved" : "Waiting")</strong>
+        </div>
+        @if (!Model.IApprovedContact)
+        {
+            <form asp-action="ApproveContactShare" method="post">
+                <input type="hidden" name="id" value="@Model.Request.Id" />
+                <button type="submit" class="btn btn-success btn-sm">Approve Sharing My Contact</button>
+            </form>
+        }
+        else
+        {
+            <form asp-action="RevokeContactShare" method="post">
+                <input type="hidden" name="id" value="@Model.Request.Id" />
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Withdraw My Approval</button>
+            </form>
+        }
+    }
+</div>
+
+<div class="card p-3 mb-3" style="max-height: 420px; overflow-y: auto;">
+    @if (!Model.Messages.Any())
+    {
+        <p class="text-muted text-center my-4">No messages yet. Say hello to start coordinating.</p>
+    }
+    else
+    {
+        @foreach (var msg in Model.Messages)
+        {
+            var isMine = msg.SenderId == currentUserId;
+            <div class="d-flex @(isMine ? "justify-content-end" : "justify-content-start") mb-2">
+                <div class="p-2 px-3 rounded-3 @(isMine ? "text-white" : "bg-light border")"
+                     style="max-width: 75%; @(isMine ? "background: var(--reuse-green);" : "")">
+                    <div class="small fw-semibold mb-1">@(isMine ? "You" : otherName)</div>
+                    <div>@msg.MessageText</div>
+                    <div class="small @(isMine ? "text-white-50" : "text-muted") mt-1">
+                        @msg.SentAt.ToLocalTime().ToString("dd MMM, hh:mm tt")
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<form asp-action="Send" method="post" class="card p-3">
+    <input type="hidden" name="interestRequestId" value="@Model.Request.Id" />
+    <div class="mb-2">
+        <label class="form-label small fw-semibold">Write a message</label>
+        <textarea name="messageText" class="form-control" rows="2" maxlength="2000" required
+                  placeholder="Type your message here..."></textarea>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <a asp-controller="Reports" asp-action="Create" asp-route-reportedUserId="@Model.OtherParty?.Id"
+           class="small text-danger text-decoration-none">Report this user</a>
+        <button type="submit" class="btn btn-success">Send Message</button>
+    </div>
+</form>
