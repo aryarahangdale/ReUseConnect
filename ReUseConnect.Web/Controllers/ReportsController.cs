@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -8,7 +8,7 @@ using ReUseConnect.Web.Models;
 
 namespace ReUseConnect.Web.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Individual,NGO")]
 public class ReportsController : Controller
 {
     private readonly ApplicationDbContext _db;
