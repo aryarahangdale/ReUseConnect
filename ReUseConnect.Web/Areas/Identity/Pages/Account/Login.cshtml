@@ -1,45 +1,79 @@
-﻿@page
+@page
 @model LoginModel
 @{
     ViewData["Title"] = "Log in";
 }
 
-<div class="row justify-content-center py-4">
-    <div class="col-md-6 col-lg-5">
-        <div class="card p-4 shadow-sm">
+<div class="rc-auth-shell row g-0">
+    <div class="col-lg-5 rc-auth-aside d-none d-lg-flex">
+        <div>
+            <div class="badge bg-white text-success mb-4 px-3 py-2">Secure Access</div>
+            <h2 class="fw-bold text-white mb-3">Welcome back to ReUseConnect</h2>
+            <p class="small mb-4" style="color: rgba(255,255,255,0.82); line-height: 1.65;">
+                Sign in to manage resource exchanges, review interest requests, and continue private conversations safely.
+            </p>
+        </div>
+
+        <div class="d-flex flex-column gap-3">
+            <div class="rc-auth-check">
+                <span class="rc-auth-check-icon">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span>Role-based workspaces for Individuals, NGOs &amp; Admins</span>
+            </div>
+            <div class="rc-auth-check">
+                <span class="rc-auth-check-icon">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span>Two-way consent before phone or email details are shared</span>
+            </div>
+            <div class="rc-auth-check">
+                <span class="rc-auth-check-icon">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span>Verified moderation and instant report escalation</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7 rc-auth-form-pane d-flex flex-column justify-content-center">
+        <div class="mb-4">
             <h2 class="fw-bold mb-1" style="color: var(--reuse-dark);">Log in</h2>
-            <p class="text-muted small mb-4">Sign in to your ReUseConnect account.</p>
+            <p class="text-muted small mb-0">Enter your registered email and password to continue.</p>
+        </div>
 
-            <form id="account" method="post" asp-route-returnUrl="@Model.ReturnUrl">
-                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+        <form id="account" method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
 
-                <div class="mb-3">
-                    <label asp-for="Input.Email" class="form-label small fw-semibold">Email</label>
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                </div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label small fw-semibold">Email address</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
 
-                <div class="mb-3">
-                    <label asp-for="Input.Password" class="form-label small fw-semibold">Password</label>
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Enter your password" />
-                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
-                </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label small fw-semibold">Password</label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Enter your password" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
 
-                <div class="form-check mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
                     <input class="form-check-input" asp-for="Input.RememberMe" />
-                    <label asp-for="Input.RememberMe" class="form-check-label small">
+                    <label asp-for="Input.RememberMe" class="form-check-label small text-muted">
                         @Html.DisplayNameFor(m => m.Input.RememberMe)
                     </label>
                 </div>
+                <a id="forgot-password" asp-page="./ForgotPassword" class="small fw-medium text-decoration-none">Forgot password?</a>
+            </div>
 
-                <button id="login-submit" type="submit" class="w-100 btn btn-success py-2 mb-3">Log in</button>
+            <button id="login-submit" type="submit" class="w-100 btn btn-success py-2 mb-3">Log in</button>
 
-                <div class="d-flex flex-column gap-1 small text-center">
-                    <a id="forgot-password" asp-page="./ForgotPassword" class="text-decoration-none" style="color: var(--reuse-green);">Forgot your password?</a>
-                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-decoration-none" style="color: var(--reuse-green);">Register as a new user</a>
-                </div>
-            </form>
-        </div>
+            <p class="small text-center text-muted mb-0">
+                New to ReUseConnect?
+                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none">Create an account</a>
+            </p>
+        </form>
     </div>
 </div>
 

@@ -1,27 +1,39 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using ReUseConnect.Web.Models
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
-    @if (SignInManager.IsSignedIn(User))
-    {
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
-        </li>
-        <li class="nav-item">
-            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                <button type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-            </form>
-        </li>
-    }
-    else
-    {
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
-        </li>
-    }
+<ul class="navbar-nav align-items-lg-center gap-2 mt-2 mt-lg-0">
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? currentUser.FullName
+        : User.Identity?.Name ?? "User";
+    var parts = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length >= 2
+        ? $"{parts[0][0]}{parts[parts.Length - 1][0]}".ToUpper()
+        : (parts.Length == 1 && parts[0].Length > 0 ? parts[0][0].ToString().ToUpper() : "U");
+
+    <li class="nav-item">
+        <span class="d-inline-flex align-items-center gap-2 px-2 py-1">
+            <span class="rc-avatar">@initials</span>
+            <span class="fw-semibold small" style="color: var(--reuse-text);">@displayName</span>
+        </span>
+    </li>
+    <li class="nav-item">
+        <form class="d-inline" method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+            <button type="submit" class="btn btn-sm btn-outline-dark px-3">Logout</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link rc-nav-link" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+    </li>
+    <li class="nav-item">
+        <a class="btn btn-sm btn-success px-3 py-2" asp-area="Identity" asp-page="/Account/Register">Get Started</a>
+    </li>
+}
 </ul>
