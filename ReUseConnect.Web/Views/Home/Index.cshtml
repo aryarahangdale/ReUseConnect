@@ -1,57 +1,159 @@
-﻿@{
+@{
     ViewData["Title"] = "Home";
 }
 
-<div class="p-5 mb-4 rounded-4 border" style="background: var(--reuse-pale);">
-    <div class="col-lg-8 py-3">
-        <h1 class="display-5 fw-bold" style="color: var(--reuse-dark);">ReUseConnect</h1>
-        <p class="lead text-muted mb-4">
-            Reuse, resell, and redistribute usable resources by connecting individuals with verified NGOs through secure requests, private chat, and consent-based contact sharing.
-        </p>
+<section class="rc-hero mb-4">
+    <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-7">
+            <div class="rc-eyebrow mb-3">
+                <span class="rc-eyebrow-dot"></span>
+                <span>Verified Resource Exchange Platform</span>
+            </div>
 
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="Messages" asp-action="Index" class="btn btn-success">Open Messages</a>
-                <a asp-controller="Notifications" asp-action="Index" class="btn btn-outline-success">Notifications</a>
-                @if (User.IsInRole("Admin"))
-                {
-                    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-dark">Admin Dashboard</a>
-                }
+            <h1 class="rc-hero-title mb-3">
+                Give usable resources a trusted second life.
+            </h1>
+
+            <p class="rc-hero-subtitle mb-4">
+                ReUseConnect bridges individuals and verified NGOs to donate, resell, and redistribute furniture, electronics, books, and medical essentials—backed by private chat and mutual-consent contact sharing.
+            </p>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a asp-controller="Messages" asp-action="Index" class="btn btn-success px-4 py-2 d-inline-flex align-items-center gap-2">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>Open Messages</span>
+                    </a>
+                    <a asp-controller="Notifications" asp-action="Index" class="btn btn-outline-success px-4 py-2 d-inline-flex align-items-center gap-2">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span>Notifications</span>
+                    </a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-dark px-4 py-2 d-inline-flex align-items-center gap-2">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span>Admin Console</span>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-success px-4 py-2">Create Free Account</a>
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-success px-4 py-2">Log in</a>
+                </div>
+            }
+
+            <div class="d-flex flex-wrap gap-4 small fw-medium" style="color: var(--reuse-muted);">
+                <span class="d-inline-flex align-items-center gap-1">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Admin-verified NGOs
+                </span>
+                <span class="d-inline-flex align-items-center gap-1">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Private in-app messaging
+                </span>
+                <span class="d-inline-flex align-items-center gap-1">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Role-based security
+                </span>
             </div>
-        }
-        else
-        {
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-success">Register</a>
-                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-success">Login</a>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="rc-preview-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="rc-step-badge">How a handoff works</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Protected</span>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <div class="rc-preview-step">
+                        <div class="rc-icon-box rc-icon-emerald" style="width: 36px; height: 36px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Item listed by Individual</div>
+                            <div class="text-muted" style="font-size: 0.8rem;">Marked for donation or low-cost resale.</div>
+                        </div>
+                    </div>
+
+                    <div class="rc-preview-step">
+                        <div class="rc-icon-box rc-icon-emerald" style="width: 36px; height: 36px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Verified NGO sends request</div>
+                            <div class="text-muted" style="font-size: 0.8rem;">Opens a private thread; phone &amp; email stay hidden.</div>
+                        </div>
+                    </div>
+
+                    <div class="rc-preview-step highlight">
+                        <div class="rc-icon-box bg-success text-white" style="width: 36px; height: 36px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-bold small" style="color: var(--reuse-dark);">Mutual consent unlocked</div>
+                            <div style="font-size: 0.8rem; color: var(--reuse-green-hover);">Contact details reveal only after both sides approve.</div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        }
+        </div>
+    </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-end mb-3 mt-5">
+    <div>
+        <div class="rc-step-badge mb-1">Platform Workflow</div>
+        <h2 class="h4 fw-bold mb-0">Built for safe, transparent redistribution</h2>
     </div>
 </div>
 
-<div class="row g-3">
+<div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5 class="fw-bold" style="color: var(--reuse-green);">1. List Resources</h5>
-            <p class="text-muted small mb-0">
+        <div class="card card-hover p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="rc-icon-box rc-icon-emerald">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                </div>
+                <span class="rc-step-badge">Step 01</span>
+            </div>
+            <h5 class="fw-bold mb-2">List Reusable Resources</h5>
+            <p class="text-muted small mb-0" style="line-height: 1.6;">
                 Individuals post reusable items for donation or affordable resale across categories like furniture, electronics, books, and medical equipment.
             </p>
         </div>
     </div>
+
     <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5 class="fw-bold" style="color: var(--reuse-green);">2. Connect with Verified NGOs</h5>
-            <p class="text-muted small mb-0">
-                Admins verify NGO registrations before organizations browse listings and send interest requests to item owners.
+        <div class="card card-hover p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="rc-icon-box rc-icon-emerald">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <span class="rc-step-badge">Step 02</span>
+            </div>
+            <h5 class="fw-bold mb-2">Connect with Verified NGOs</h5>
+            <p class="text-muted small mb-0" style="line-height: 1.6;">
+                Admins review and verify NGO registrations before organizations browse available items and send structured interest requests.
             </p>
         </div>
     </div>
+
     <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5 class="fw-bold" style="color: var(--reuse-green);">3. Chat &amp; Mutual Consent</h5>
-            <p class="text-muted small mb-0">
-                Both parties coordinate privately inside the app; email and phone numbers remain hidden until both sides approve sharing.
+        <div class="card card-hover p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="rc-icon-box rc-icon-emerald">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <span class="rc-step-badge">Step 03</span>
+            </div>
+            <h5 class="fw-bold mb-2">Chat &amp; Mutual Consent</h5>
+            <p class="text-muted small mb-0" style="line-height: 1.6;">
+                Both sides coordinate inside a private chat thread; personal email addresses and phone numbers stay hidden until both approve sharing.
             </p>
         </div>
     </div>
