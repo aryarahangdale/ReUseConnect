@@ -43,15 +43,21 @@
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link rc-nav-link @(currentController == "Messages" ? "active" : "")" asp-area="" asp-controller="Messages" asp-action="Index">Messages</a>
-                            </li>
+                            @if (!User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link rc-nav-link @(currentController == "Messages" ? "active" : "")" asp-area="" asp-controller="Messages" asp-action="Index">Messages</a>
+                                </li>
+                            }
                             <li class="nav-item">
                                 <a class="nav-link rc-nav-link @(currentController == "Notifications" ? "active" : "")" asp-area="" asp-controller="Notifications" asp-action="Index">Notifications</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link rc-nav-link @(currentController == "Reports" ? "active" : "")" asp-area="" asp-controller="Reports" asp-action="Create">Report</a>
-                            </li>
+                            @if (!User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link rc-nav-link @(currentController == "Reports" ? "active" : "")" asp-area="" asp-controller="Reports" asp-action="Create">Report</a>
+                                </li>
+                            }
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item ms-lg-1">
