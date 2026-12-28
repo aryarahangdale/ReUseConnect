@@ -3,91 +3,70 @@
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <div class="rc-step-badge mb-1">Moderation &amp; Governance</div>
         <h2 class="fw-bold mb-1">Admin Dashboard</h2>
-        <p class="text-muted small mb-0">Review NGO verification requests, open reports, platform listings, and registered accounts.</p>
+        <p class="text-muted small mb-0">Verify NGOs, moderate reports and listings, manage users, and maintain item categories.</p>
     </div>
-    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 align-self-start align-self-md-center">
-        Admin Console Active
-    </span>
+    <span class="badge bg-dark px-3 py-2">Admin Console</span>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="rc-stat-card h-100 d-flex flex-column" style="--stat-accent: #f59e0b;">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="small fw-semibold text-muted">Pending NGO Verifications</div>
-                <div class="rc-icon-box rc-icon-amber" style="width: 38px; height: 38px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                </div>
-            </div>
-            <div class="rc-stat-number mb-3">@Model.PendingOrganizations</div>
-            <a asp-action="Organizations" class="btn btn-outline-success btn-sm mt-auto w-100">Review NGOs &rarr;</a>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 p-3 border-start border-4 border-warning">
+            <div class="small text-muted fw-semibold mb-1">Pending NGO Verifications</div>
+            <div class="display-6 fw-bold mb-3">@Model.PendingOrganizations</div>
+            <a asp-action="Organizations" class="btn btn-outline-warning btn-sm mt-auto">Review NGOs</a>
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="rc-stat-card h-100 d-flex flex-column" style="--stat-accent: #e11d48;">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="small fw-semibold text-muted">Open Reports</div>
-                <div class="rc-icon-box rc-icon-rose" style="width: 38px; height: 38px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                </div>
-            </div>
-            <div class="rc-stat-number mb-3">@Model.OpenReports</div>
-            <a asp-action="Reports" class="btn btn-outline-danger btn-sm mt-auto w-100">Review Reports &rarr;</a>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 p-3 border-start border-4 border-danger">
+            <div class="small text-muted fw-semibold mb-1">Open Reports</div>
+            <div class="display-6 fw-bold mb-3">@Model.OpenReports</div>
+            <a asp-action="Reports" class="btn btn-outline-danger btn-sm mt-auto">Review Reports</a>
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="rc-stat-card h-100 d-flex flex-column" style="--stat-accent: #059669;">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="small fw-semibold text-muted">Total Listings</div>
-                <div class="rc-icon-box rc-icon-emerald" style="width: 38px; height: 38px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                </div>
-            </div>
-            <div class="rc-stat-number mb-3">@Model.TotalProducts</div>
-            <a asp-action="Products" class="btn btn-outline-dark btn-sm mt-auto w-100">Manage Listings &rarr;</a>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 p-3 border-start border-4 border-success">
+            <div class="small text-muted fw-semibold mb-1">Total Listings</div>
+            <div class="display-6 fw-bold mb-3">@Model.TotalProducts</div>
+            <a asp-action="Products" class="btn btn-outline-success btn-sm mt-auto">Manage Listings</a>
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="rc-stat-card h-100 d-flex flex-column" style="--stat-accent: #475569;">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="small fw-semibold text-muted">Total Users</div>
-                <div class="rc-icon-box rc-icon-slate" style="width: 38px; height: 38px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-            </div>
-            <div class="rc-stat-number mb-3">@Model.TotalUsers</div>
-            <a asp-action="Users" class="btn btn-outline-dark btn-sm mt-auto w-100">Manage Users &rarr;</a>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 p-3 border-start border-4 border-secondary">
+            <div class="small text-muted fw-semibold mb-1">Total Users</div>
+            <div class="display-6 fw-bold mb-3">@Model.TotalUsers</div>
+            <a asp-action="Users" class="btn btn-outline-secondary btn-sm mt-auto">Manage Users</a>
         </div>
     </div>
 </div>
 
-<div class="card p-4">
-    <h5 class="fw-bold mb-3">Quick Governance Queues</h5>
-    <div class="row g-3">
-        <div class="col-md-6">
-            <a asp-action="Organizations" class="d-flex align-items-center justify-content-between p-3 rounded-3 border text-decoration-none text-dark" style="background: #f9fcfa;">
-                <div>
-                    <div class="fw-semibold">NGO Verification Queue</div>
-                    <div class="small text-muted">Approve or reject newly registered NGO organizations.</div>
-                </div>
-                <span class="fw-bold" style="color: var(--reuse-green);">&rarr;</span>
-            </a>
+<div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100 p-3">
+            <h5 class="fw-semibold mb-1">Categories</h5>
+            <p class="small text-muted mb-3">Add, edit, or delete marketplace item categories (full CRUD + REST API).</p>
+            <a asp-controller="Categories" asp-action="Index" class="btn btn-primary btn-sm mt-auto">Manage Categories</a>
         </div>
-        <div class="col-md-6">
-            <a asp-action="Users" class="d-flex align-items-center justify-content-between p-3 rounded-3 border text-decoration-none text-dark" style="background: #f9fcfa;">
-                <div>
-                    <div class="fw-semibold">User Account Directory</div>
-                    <div class="small text-muted">Inspect roles and activate or suspend accounts safely.</div>
-                </div>
-                <span class="fw-bold" style="color: var(--reuse-green);">&rarr;</span>
-            </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100 p-3">
+            <h5 class="fw-semibold mb-1">NGO Verification Queue</h5>
+            <p class="small text-muted mb-3">Inspect uploaded registration documents and approve or reject NGO accounts.</p>
+            <a asp-action="Organizations" class="btn btn-outline-dark btn-sm mt-auto">Open Queue</a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100 p-3">
+            <h5 class="fw-semibold mb-1">User Account Control</h5>
+            <p class="small text-muted mb-3">Review roles and activate or deactivate Individual and NGO accounts.</p>
+            <a asp-action="Users" class="btn btn-outline-dark btn-sm mt-auto">Open Users</a>
         </div>
     </div>
 </div>

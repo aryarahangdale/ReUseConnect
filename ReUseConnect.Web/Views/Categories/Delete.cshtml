@@ -1,0 +1,28 @@
+﻿@model ReUseConnect.Web.Models.CategoryDto
+@{
+    ViewData["Title"] = "Delete Category";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="text-decoration-none small">&larr; Back to Categories</a>
+    <h2 class="fw-bold mt-1 mb-0">Delete Category</h2>
+</div>
+
+<div class="card border-0 shadow-sm p-4" style="max-width: 520px;">
+    @if (Model.ProductCount > 0)
+    {
+        <div class="alert alert-warning">
+            <strong>@Model.Name</strong> is currently used by <strong>@Model.ProductCount</strong> listing(s).
+            You cannot delete it—click <strong>Edit</strong> and uncheck <strong>Active</strong> instead.
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to Categories</a>
+    }
+    else
+    {
+        <p>Are you sure you want to permanently delete <strong>@Model.Name</strong>?</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    }
+</div>
