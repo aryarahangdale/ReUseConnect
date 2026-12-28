@@ -114,12 +114,89 @@ public class AdminController : Controller
         return View(rows);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> ReportDetails(int id)
+    {
+        var report = await _db.Reports
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (report == null)
+            return NotFound();
+
+        var reporter = await _db.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == report.ReporterId);
+
+        Product? product = null;
+        if (report.ProductId.HasValue)
+        {
+            product = await _db.Products
+                .AsNoTracking()
+                .Include(p => p.Category)
+                .Include(p => p.Owner)
+                .FirstOrDefaultAsync(p => p.Id == report.ProductId.Value);
+        }
+
+        ApplicationUser? reportedUser = null;
+        if (!string.IsNullOrWhiteSpace(report.ReportedUserId))
+        {
+            reportedUser = await _db.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == report.ReportedUserId);
+        }
+        else if (product?.Owner != null)
+        {
+            reportedUser = product.Owner;
+        }
+
+        var vm = new AdminReportDetailsViewModel
+        {
+            ReportId = report.Id,
+            Reason = report.Reason,
+            Status = report.Status,
+            CreatedAt = report.CreatedAt,
+            ReporterName = reporter == null
+                ? "Unknown"
+                : (string.IsNullOrWhiteSpace(reporter.FullName) ? (reporter.Email ?? reporter.UserName ?? reporter.Id) : reporter.FullName),
+            ReporterEmail = reporter?.Email ?? "—",
+
+            ProductId = product?.Id,
+            ProductName = product?.ProductName,
+            ProductType = product?.ProductType,
+            CategoryName = product?.Category?.Name ?? "—",
+            ProductDescription = product?.Description,
+            ListingType = product?.ListingType,
+            Price = product?.Price,
+            Quantity = product?.Quantity,
+            Condition = product?.Condition,
+            Location = product?.Location,
+            ImagePath = product?.ImagePath,
+            ProductStatus = product?.Status,
+
+            ReportedUserId = reportedUser?.Id,
+            ReportedUserName = reportedUser == null
+                ? null
+                : (string.IsNullOrWhiteSpace(reportedUser.FullName) ? (reportedUser.Email ?? reportedUser.UserName ?? reportedUser.Id) : reportedUser.FullName),
+            ReportedUserEmail = reportedUser?.Email,
+            ReportedUserIsActive = reportedUser?.IsActive
+        };
+
+        return View(vm);
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ResolveReport(int id)
     {
         var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == id);
         if (report == null)
             return NotFound();
+
+        if (report.Status != "Open")
+        {
+            TempData["Error"] = $"Report #{id} is already {report.Status}.";
+            return RedirectToAction(nameof(Reports));
+        }
 
         report.Status = "Resolved";
         await _db.SaveChangesAsync();
@@ -134,6 +211,12 @@ public class AdminController : Controller
         var report = await _db.Reports.FirstOrDefaultAsync(r => r.Id == id);
         if (report == null)
             return NotFound();
+
+        if (report.Status != "Open")
+        {
+            TempData["Error"] = $"Report #{id} is already {report.Status}.";
+            return RedirectToAction(nameof(Reports));
+        }
 
         report.Status = "Dismissed";
         await _db.SaveChangesAsync();
@@ -154,7 +237,7 @@ public class AdminController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetProductStatus(int id, ProductStatus status)
+    public async Task<IActionResult> SetProductStatus(int id, ProductStatus status, string? returnUrl = null)
     {
         if (!Enum.IsDefined(status))
             return BadRequest();
@@ -170,8 +253,16 @@ public class AdminController : Controller
         {
             await _notifications.CreateAsync(product.OwnerId, $"Your listing \"{product.ProductName}\" was marked unavailable by an admin.");
         }
+        else if (status == ProductStatus.Withdrawn)
+        {
+            await _notifications.CreateAsync(product.OwnerId, $"Your listing \"{product.ProductName}\" was withdrawn by an admin.");
+        }
 
         TempData["Success"] = $"Listing \"{product.ProductName}\" updated to {status}.";
+
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return Redirect(returnUrl);
+
         return RedirectToAction(nameof(Products));
     }
 

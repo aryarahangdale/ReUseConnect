@@ -1,0 +1,213 @@
+﻿@model ReUseConnect.Web.Models.IndividualDashboardViewModel
+@using ReUseConnect.Web.Models.Enums
+@{
+    ViewData["Title"] = "My Listings";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1" style="color: var(--reuse-dark, #064e3b);">My Listings</h2>
+            <p class="text-muted mb-0">Manage your sell &amp; donate items and track incoming interest requests.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-success px-4 shadow-sm">
+            + Add New Listing
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md">
+            <div class="card border-0 shadow-sm h-100" style="background: var(--reuse-pale, #ecfdf5);">
+                <div class="card-body">
+                    <div class="small text-muted fw-semibold">Total Listings</div>
+                    <div class="fs-3 fw-bold" style="color: var(--reuse-dark, #064e3b);">@Model.TotalListings</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted fw-semibold">Available</div>
+                    <div class="fs-3 fw-bold text-success">@Model.AvailableCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted fw-semibold">Unavailable</div>
+                    <div class="fs-3 fw-bold text-warning">@Model.UnavailableCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted fw-semibold">Withdrawn</div>
+                    <div class="fs-3 fw-bold text-secondary">@Model.WithdrawnCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-success">
+                <div class="card-body">
+                    <div class="small text-muted fw-semibold">Pending Requests</div>
+                    <div class="fs-3 fw-bold" style="color: var(--reuse-green, #059669);">@Model.PendingInterestCount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Status Filter -->
+    <form method="get" asp-action="Index" class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small text-muted mb-1">Search</label>
+                    <input type="text" name="search" value="@Model.SearchTerm" class="form-control"
+                           placeholder="Search by product name, type, or location..." />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted mb-1">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        @foreach (ProductStatus s in Enum.GetValues(typeof(ProductStatus)))
+                        {
+                            <option value="@s" selected="@(Model.StatusFilter == s)">@s</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-success flex-grow-1">Filter</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Listings Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (!Model.Listings.Any())
+            {
+                <div class="text-center py-5 px-3">
+                    <h5 class="fw-semibold" style="color: var(--reuse-dark, #064e3b);">No listings found</h5>
+                    <p class="text-muted mb-3">
+                        @(Model.TotalListings == 0
+                            ? "Post your first reusable item to connect with verified NGOs."
+                            : "Try clearing your search or status filter.")
+                    </p>
+                    @if (Model.TotalListings == 0)
+                    {
+                        <a asp-action="Create" class="btn btn-success">Create Your First Listing</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Type / Price</th>
+                                <th>Qty</th>
+                                <th>Status</th>
+                                <th>Requests</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Listings)
+                            {
+                                var statusBadge = item.Status switch
+                                {
+                                    ProductStatus.Available => "bg-success",
+                                    ProductStatus.Unavailable => "bg-warning text-dark",
+                                    ProductStatus.Withdrawn => "bg-secondary",
+                                    _ => "bg-light text-dark"
+                                };
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                            {
+                                                <img src="@item.ImagePath" alt="@item.ProductName"
+                                                     class="rounded object-fit-cover border"
+                                                     style="width: 56px; height: 56px;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded border d-flex align-items-center justify-content-center text-muted small fw-semibold"
+                                                     style="width: 56px; height: 56px; background: var(--reuse-pale, #ecfdf5);">
+                                                    No Img
+                                                </div>
+                                            }
+                                            <div>
+                                                <a asp-action="Details" asp-route-id="@item.Id"
+                                                   class="fw-semibold text-decoration-none"
+                                                   style="color: var(--reuse-dark, #064e3b);">
+                                                    @item.ProductName
+                                                </a>
+                                                <div class="small text-muted">@item.ProductType · @item.Location</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">@item.CategoryName</span></td>
+                                    <td>
+                                        @if (item.ListingType == ListingType.Donate)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">Donate (Free)</span>
+                                        }
+                                        else
+                                        {
+                                            <div class="fw-semibold">₹@(item.Price?.ToString("N2") ?? "0.00")</div>
+                                            <div class="small text-muted">Sell</div>
+                                        }
+                                    </td>
+                                    <td>@item.Quantity</td>
+                                    <td><span class="badge @statusBadge">@item.Status</span></td>
+                                    <td>
+                                        <span class="fw-semibold">@item.PendingRequestsCount</span>
+                                        <span class="small text-muted">/ @item.TotalRequestsCount total</span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success">Edit</a>
+
+                                        @if (item.Status == ProductStatus.Available)
+                                        {
+                                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="status" value="@ProductStatus.Unavailable" />
+                                                <button type="submit" class="btn btn-sm btn-outline-warning">Pause</button>
+                                            </form>
+                                        }
+                                        else if (item.Status == ProductStatus.Unavailable)
+                                        {
+                                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="status" value="@ProductStatus.Available" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
