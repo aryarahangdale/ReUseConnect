@@ -1,0 +1,129 @@
+﻿@model ReUseConnect.Web.Models.ProductDetailsViewModel
+@using ReUseConnect.Web.Models.Enums
+@{
+    ViewData["Title"] = Model.ProductName;
+    var statusBadge = Model.Status switch
+    {
+        ProductStatus.Available => "bg-success",
+        ProductStatus.Unavailable => "bg-warning text-dark",
+        ProductStatus.Withdrawn => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+    var currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+<div class="container py-4" style="max-width: 960px;">
+    <div class="mb-3">
+        <a asp-action="Index" class="text-decoration-none small" style="color: var(--reuse-green, #059669);">&larr; Back to My Listings</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-5 d-flex align-items-center justify-content-center p-3"
+                 style="background: var(--reuse-pale, #ecfdf5);">
+                @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" alt="@Model.ProductName"
+                         class="img-fluid rounded shadow-sm" style="max-height: 360px; object-fit: cover;" />
+                }
+                else
+                {
+                    <div class="text-muted fw-semibold py-5">No Image Uploaded</div>
+                }
+            </div>
+
+            <div class="col-md-7">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <h2 class="fw-bold mb-0" style="color: var(--reuse-dark, #064e3b);">@Model.ProductName</h2>
+                        <span class="badge @statusBadge fs-6">@Model.Status</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="badge bg-light text-dark border me-1">@Model.CategoryName</span>
+                        <span class="badge bg-light text-dark border">@Model.ProductType</span>
+                    </div>
+
+                    <div class="fs-4 fw-bold mb-3" style="color: var(--reuse-green, #059669);">
+                        @(Model.ListingType == ListingType.Donate
+                            ? "Free Donation"
+                            : $"₹{Model.Price?.ToString("N2") ?? "0.00"} (Sell)")
+                    </div>
+
+                    <dl class="row small mb-3">
+                        <dt class="col-sm-4 text-muted">Quantity</dt>
+                        <dd class="col-sm-8">@Model.Quantity</dd>
+
+                        <dt class="col-sm-4 text-muted">Condition</dt>
+                        <dd class="col-sm-8">@Model.Condition</dd>
+
+                        <dt class="col-sm-4 text-muted">Location</dt>
+                        <dd class="col-sm-8">@Model.Location</dd>
+
+                        <dt class="col-sm-4 text-muted">Posted On</dt>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</dd>
+                    </dl>
+
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-muted mb-1">Description</h6>
+                        <p class="mb-0" style="white-space: pre-line;">@Model.Description</p>
+                    </div>
+
+                    <!-- Interest Request Summary -->
+                    <div class="rounded p-3 mb-4 border" style="background: var(--reuse-pale, #ecfdf5);">
+                        <div class="fw-semibold small mb-2" style="color: var(--reuse-dark, #064e3b);">Incoming Interest Requests</div>
+                        <div class="d-flex flex-wrap gap-4 small">
+                            <div><strong>@Model.TotalRequestsCount</strong> Total</div>
+                            <div><strong class="text-warning-emphasis">@Model.PendingRequestsCount</strong> Pending</div>
+                            <div><strong class="text-success">@Model.AcceptedRequestsCount</strong> Accepted</div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Edit Listing</a>
+
+                        @if (Model.Status != ProductStatus.Available)
+                        {
+                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="status" value="@ProductStatus.Available" />
+                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                <button type="submit" class="btn btn-outline-success">Mark Available</button>
+                            </form>
+                        }
+
+                        @if (Model.Status != ProductStatus.Unavailable)
+                        {
+                            <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="status" value="@ProductStatus.Unavailable" />
+                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                <button type="submit" class="btn btn-outline-warning">Mark Unavailable</button>
+                            </form>
+                        }
+
+                        @if (Model.Status != ProductStatus.Withdrawn)
+                        {
+                            <form asp-action="UpdateStatus" method="post" class="d-inline"
+                                  onsubmit="return confirm('Withdraw this listing? It will remain in your history and cannot be hard-deleted.');">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="status" value="@ProductStatus.Withdrawn" />
+                                <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                <button type="submit" class="btn btn-outline-danger">Withdraw</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

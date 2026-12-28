@@ -43,6 +43,12 @@
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            @if (User.IsInRole("Individual"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link rc-nav-link @(currentController == "Products" ? "active" : "")" asp-area="" asp-controller="Products" asp-action="Index">My Listings</a>
+                                </li>
+                            }
                             @if (!User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">

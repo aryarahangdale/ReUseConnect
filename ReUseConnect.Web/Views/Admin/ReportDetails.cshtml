@@ -1,0 +1,155 @@
+﻿@model ReUseConnect.Web.Models.AdminReportDetailsViewModel
+@using ReUseConnect.Web.Models.Enums
+@{
+    ViewData["Title"] = $"Review Report #{Model.ReportId}";
+    var statusBadge = Model.Status switch
+    {
+        "Open" => "bg-danger",
+        "Resolved" => "bg-success",
+        "Dismissed" => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+    var currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+<div class="py-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <a asp-action="Reports" class="text-decoration-none small">&larr; Back to Reports Queue</a>
+            <h2 class="fw-bold mt-1 mb-0">Review Report #@Model.ReportId</h2>
+        </div>
+        <span class="badge @statusBadge fs-6">@Model.Status</span>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-semibold mb-3">Complaint Details</h5>
+                    <dl class="row small mb-3">
+                        <dt class="col-sm-4 text-muted">Reported By</dt>
+                        <dd class="col-sm-8">@Model.ReporterName<br /><span class="text-muted">@Model.ReporterEmail</span></dd>
+
+                        <dt class="col-sm-4 text-muted">Submitted On</dt>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</dd>
+                    </dl>
+
+                    <div class="p-3 rounded bg-light border mb-3">
+                        <div class="small fw-semibold text-muted mb-1">Reason for Report</div>
+                        <p class="mb-0" style="white-space: pre-line;">@Model.Reason</p>
+                    </div>
+
+                    @if (Model.ReportedUserName != null)
+                    {
+                        <div class="border-top pt-3 small">
+                            <div class="fw-semibold mb-1">Account Under Review</div>
+                            <div>@Model.ReportedUserName (@Model.ReportedUserEmail)</div>
+                            <div class="text-muted">Account status: @(Model.ReportedUserIsActive == true ? "Active" : "Inactive")</div>
+                            <a asp-action="Users" class="btn btn-sm btn-outline-secondary mt-2">Open Users List</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-semibold mb-3">Reported Target Evidence</h5>
+
+                    @if (Model.ProductId.HasValue)
+                    {
+                        <div class="row g-3 align-items-start">
+                            <div class="col-sm-4">
+                                @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                                {
+                                    <img src="@Model.ImagePath" alt="@Model.ProductName" class="img-fluid rounded border" />
+                                }
+                                else
+                                {
+                                    <div class="rounded border bg-light text-muted small text-center py-5">No Image</div>
+                                }
+                            </div>
+                            <div class="col-sm-8">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <h5 class="fw-bold mb-1">@Model.ProductName</h5>
+                                    <span class="badge bg-light text-dark border">@Model.ProductStatus</span>
+                                </div>
+                                <div class="small text-muted mb-2">@Model.CategoryName · @Model.ProductType · @Model.Location</div>
+                                <div class="fw-semibold mb-2">
+                                    @(Model.ListingType == ListingType.Donate
+                                        ? "Free Donation"
+                                        : $"₹{Model.Price?.ToString("N2") ?? "0.00"} (Sell)")
+                                    · Qty: @Model.Quantity · @Model.Condition
+                                </div>
+                                <p class="small mb-3" style="white-space: pre-line;">@Model.ProductDescription</p>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    @if (Model.ProductStatus != ProductStatus.Unavailable)
+                                    {
+                                        <form asp-action="SetProductStatus" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@Model.ProductId" />
+                                            <input type="hidden" name="status" value="@ProductStatus.Unavailable" />
+                                            <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                            <button type="submit" class="btn btn-sm btn-outline-warning">Mark Unavailable</button>
+                                        </form>
+                                    }
+                                    @if (Model.ProductStatus != ProductStatus.Withdrawn)
+                                    {
+                                        <form asp-action="SetProductStatus" method="post" class="d-inline"
+                                              onsubmit="return confirm('Withdraw this listing from ReUseConnect?');">
+                                            <input type="hidden" name="id" value="@Model.ProductId" />
+                                            <input type="hidden" name="status" value="@ProductStatus.Withdrawn" />
+                                            <input type="hidden" name="returnUrl" value="@currentUrl" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw Listing</button>
+                                        </form>
+                                    }
+                                    <a asp-action="Products" class="btn btn-sm btn-outline-secondary">All Products</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No product listing is attached to this report (user-only report).</p>
+                    }
+
+                    @if (Model.Status == "Open")
+                    {
+                        <div class="border-top mt-4 pt-3 d-flex flex-wrap gap-2">
+                            <form asp-action="ResolveReport" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.ReportId" />
+                                <button type="submit" class="btn btn-success">Mark Resolved</button>
+                            </form>
+                            <form asp-action="DismissReport" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.ReportId" />
+                                <button type="submit" class="btn btn-outline-secondary">Dismiss Report</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="border-top mt-4 pt-3 small text-muted">
+                            This report is closed as <strong>@Model.Status</strong>.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -22,6 +22,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<IImageUploadService, ImageUploadService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -37,6 +38,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles(); // Required to serve runtime uploads from wwwroot/uploads/products/
 app.UseRouting();
 
 app.UseAuthentication();
