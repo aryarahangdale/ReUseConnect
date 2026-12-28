@@ -59,7 +59,7 @@ public static class SeedData
             userManager,
             email: "Arya@gmail.com",
             password: "Pass@1234",
-            fullName: "Arya ",
+            fullName: "Arya Rahangdale",
             location: "Sector 4, Main Road",
             role: "Individual");
 
@@ -73,7 +73,7 @@ public static class SeedData
 
         var pendingNgoUser = await EnsureUserAsync(
             userManager,
-            email: "Bhagyashree@gmailcom",
+            email: "Bhagyashree@gmail.com",
             password: "Pass@1234",
             fullName: "GreenBridge Trust",
             location: "Station Road",

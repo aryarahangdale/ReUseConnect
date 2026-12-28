@@ -1,70 +1,69 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ReUseConnect.Web.Models;
+using ReUseConnect.Web.Services;
 
 namespace ReUseConnect.Web.Areas.Identity.Pages.Account;
 
+[AllowAnonymous]
 public class LoginModel : PageModel
 {
-    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IPasswordHasher<ApplicationUser> _passwordHasher;
+    private readonly JwtTokenService _jwtTokenService;
     private readonly ILogger<LoginModel> _logger;
 
     public LoginModel(
-        SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
+        IPasswordHasher<ApplicationUser> passwordHasher,
+        JwtTokenService jwtTokenService,
         ILogger<LoginModel> logger)
     {
-        _signInManager = signInManager;
         _userManager = userManager;
+        _passwordHasher = passwordHasher;
+        _jwtTokenService = jwtTokenService;
         _logger = logger;
     }
 
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
-    public string? ReturnUrl { get; set; }
+    public string ReturnUrl { get; set; } = string.Empty;
 
     [TempData]
     public string? ErrorMessage { get; set; }
 
     public class InputModel
     {
-        [Required]
-        [EmailAddress]
-        public string Email { get; set; } = "";
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "Password is required.")]
         [DataType(DataType.Password)]
-        public string Password { get; set; } = "";
+        public string Password { get; set; } = string.Empty;
 
         [Display(Name = "Remember me?")]
         public bool RememberMe { get; set; }
     }
 
-    public async Task OnGetAsync(string? returnUrl = null)
+    public Task OnGetAsync(string? returnUrl = null)
     {
         if (!string.IsNullOrEmpty(ErrorMessage))
         {
             ModelState.AddModelError(string.Empty, ErrorMessage);
         }
 
-        returnUrl = string.IsNullOrWhiteSpace(returnUrl) || !Url.IsLocalUrl(returnUrl)
-            ? Url.Content("~/")
-            : returnUrl;
-
-        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-        ReturnUrl = returnUrl;
+        ReturnUrl = string.IsNullOrEmpty(returnUrl) ? Url.Content("~/") : returnUrl;
+        return Task.CompletedTask;
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
-        returnUrl = string.IsNullOrWhiteSpace(returnUrl) || !Url.IsLocalUrl(returnUrl)
-            ? Url.Content("~/")
-            : returnUrl;
+        returnUrl ??= Url.Content("~/");
         ReturnUrl = returnUrl;
 
         if (!ModelState.IsValid)
@@ -72,37 +71,42 @@ public class LoginModel : PageModel
             return Page();
         }
 
-        var user = await _userManager.FindByEmailAsync(Input.Email.Trim());
-        if (user != null && !user.IsActive)
+        var email = Input.Email.Trim();
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null || !user.IsActive || string.IsNullOrEmpty(user.PasswordHash))
         {
-            ModelState.AddModelError(string.Empty, "This account has been deactivated by an administrator.");
+            ModelState.AddModelError(string.Empty, "Invalid login attempt or account is inactive.");
             return Page();
         }
 
-        var result = await _signInManager.PasswordSignInAsync(
-            Input.Email.Trim(),
-            Input.Password,
-            Input.RememberMe,
-            lockoutOnFailure: false);
-
-        if (result.Succeeded)
+        var check = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, Input.Password);
+        if (check == PasswordVerificationResult.Failed)
         {
-            _logger.LogInformation("User logged in.");
-            return LocalRedirect(returnUrl);
+            ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+            return Page();
         }
 
-        if (result.RequiresTwoFactor)
+        // Upgrades older PBKDF2 demo hashes to BCrypt automatically on first successful login
+        if (check == PasswordVerificationResult.SuccessRehashNeeded)
         {
-            return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
+            user.PasswordHash = _passwordHasher.HashPassword(user, Input.Password);
+            await _userManager.UpdateAsync(user);
         }
 
-        if (result.IsLockedOut)
+        var roles = await _userManager.GetRolesAsync(user);
+        var jwt = _jwtTokenService.GenerateToken(user, roles);
+
+        var cookieOptions = _jwtTokenService.BuildCookieOptions(jwt.ExpiresAtUtc, Request.IsHttps);
+        if (!Input.RememberMe)
         {
-            _logger.LogWarning("User account locked out.");
-            return RedirectToPage("./Lockout");
+            cookieOptions.Expires = null;
         }
 
-        ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-        return Page();
+        Response.Cookies.Delete(".AspNetCore.Identity.Application");
+        Response.Cookies.Append(JwtTokenService.CookieName, jwt.Token, cookieOptions);
+
+        _logger.LogInformation("User {Email} logged in with JWT cookie.", user.Email);
+
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : LocalRedirect("~/");
     }
 }

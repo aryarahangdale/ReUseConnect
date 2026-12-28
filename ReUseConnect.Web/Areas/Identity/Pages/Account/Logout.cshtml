@@ -1,0 +1,21 @@
+﻿@page
+@model ReUseConnect.Web.Areas.Identity.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Log out";
+}
+
+<div class="py-4 text-center">
+    <h2 class="fw-bold mb-2">Log out</h2>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p class="text-muted mb-3">Click below to sign out of ReUseConnect.</p>
+        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Content("~/")" method="post">
+            <button type="submit" class="btn btn-danger btn-sm">Confirm Log out</button>
+        </form>
+    }
+    else
+    {
+        <p class="text-muted mb-3">You have been logged out of ReUseConnect.</p>
+        <a href="/" class="btn btn-primary btn-sm">Return Home</a>
+    }
+</div>
