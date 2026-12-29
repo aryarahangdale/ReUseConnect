@@ -1,21 +1,28 @@
-﻿using ReUseConnect.Web.Models;
-using ReUseConnect.Web.Repositories;
+﻿using Microsoft.EntityFrameworkCore;
+using ReUseConnect.Web.Data;
+using ReUseConnect.Web.Models;
 
 namespace ReUseConnect.Web.Services;
 
 public class CategoryService : ICategoryService
 {
-    private readonly ICategoryRepository _repo;
+    private readonly ApplicationDbContext _db;
 
-    public CategoryService(ICategoryRepository repo)
+    public CategoryService(ApplicationDbContext db)
     {
-        _repo = repo;
+        _db = db;
     }
 
     public async Task<List<CategoryDto>> GetAllAsync()
     {
-        var categories = await _repo.GetAllAsync();
-        var counts = await _repo.GetProductCountsAsync();
+        var categories = await _db.Categories
+            .AsNoTracking()
+            .OrderBy(c => c.Id)
+            .ToListAsync();
+
+        var counts = await _db.Products
+            .GroupBy(p => p.CategoryId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
 
         return categories.Select(c => new CategoryDto
         {
@@ -28,11 +35,13 @@ public class CategoryService : ICategoryService
 
     public async Task<CategoryDto?> GetByIdAsync(int id)
     {
-        var category = await _repo.GetByIdAsync(id);
+        var category = await _db.Categories
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == id);
         if (category == null)
             return null;
 
-        var count = await _repo.CountProductsAsync(id);
+        var count = await _db.Products.CountAsync(p => p.CategoryId == id);
         return new CategoryDto
         {
             Id = category.Id,
@@ -45,7 +54,9 @@ public class CategoryService : ICategoryService
     public async Task<CategoryOperationResult> CreateAsync(CategoryUpsertDto dto)
     {
         var cleanName = dto.Name.Trim();
-        if (await _repo.ExistsByNameAsync(cleanName))
+        var normalized = cleanName.ToLower();
+
+        if (await _db.Categories.AnyAsync(c => c.Name.ToLower() == normalized))
         {
             return new CategoryOperationResult(
                 Success: false,
@@ -55,11 +66,14 @@ public class CategoryService : ICategoryService
                 Data: null);
         }
 
-        var created = await _repo.AddAsync(new Category
+        var created = new Category
         {
             Name = cleanName,
             IsActive = dto.IsActive
-        });
+        };
+
+        _db.Categories.Add(created);
+        await _db.SaveChangesAsync();
 
         return new CategoryOperationResult(
             Success: true,
@@ -77,12 +91,14 @@ public class CategoryService : ICategoryService
 
     public async Task<CategoryOperationResult> UpdateAsync(int id, CategoryUpsertDto dto)
     {
-        var existing = await _repo.GetByIdAsync(id);
+        var existing = await _db.Categories.FirstOrDefaultAsync(c => c.Id == id);
         if (existing == null)
             return new CategoryOperationResult(false, true, false, "Category not found.", null);
 
         var cleanName = dto.Name.Trim();
-        if (await _repo.ExistsByNameAsync(cleanName, excludeId: id))
+        var normalized = cleanName.ToLower();
+
+        if (await _db.Categories.AnyAsync(c => c.Name.ToLower() == normalized && c.Id != id))
         {
             return new CategoryOperationResult(
                 Success: false,
@@ -94,9 +110,9 @@ public class CategoryService : ICategoryService
 
         existing.Name = cleanName;
         existing.IsActive = dto.IsActive;
-        await _repo.UpdateAsync(existing);
+        await _db.SaveChangesAsync();
 
-        var count = await _repo.CountProductsAsync(id);
+        var count = await _db.Products.CountAsync(p => p.CategoryId == id);
         return new CategoryOperationResult(
             Success: true,
             NotFound: false,
@@ -113,11 +129,11 @@ public class CategoryService : ICategoryService
 
     public async Task<CategoryOperationResult> DeleteAsync(int id)
     {
-        var existing = await _repo.GetByIdAsync(id);
+        var existing = await _db.Categories.FirstOrDefaultAsync(c => c.Id == id);
         if (existing == null)
             return new CategoryOperationResult(false, true, false, "Category not found.", null);
 
-        var count = await _repo.CountProductsAsync(id);
+        var count = await _db.Products.CountAsync(p => p.CategoryId == id);
         if (count > 0)
         {
             return new CategoryOperationResult(
@@ -128,7 +144,8 @@ public class CategoryService : ICategoryService
                 Data: null);
         }
 
-        await _repo.DeleteAsync(existing);
+        _db.Categories.Remove(existing);
+        await _db.SaveChangesAsync();
         return new CategoryOperationResult(true, false, false, null, null);
     }
 }

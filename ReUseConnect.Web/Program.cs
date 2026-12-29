@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ReUseConnect.Web.Data;
 using ReUseConnect.Web.Models;
-using ReUseConnect.Web.Repositories;
 using ReUseConnect.Web.Security;
 using ReUseConnect.Web.Services;
 
@@ -34,7 +33,6 @@ builder.Services.AddScoped<IPasswordHasher<ApplicationUser>, BCryptPasswordHashe
 // Custom services & Controller -> Service -> Repository layers
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<IImageUploadService, ImageUploadService>();
-builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<JwtTokenService>();
 
