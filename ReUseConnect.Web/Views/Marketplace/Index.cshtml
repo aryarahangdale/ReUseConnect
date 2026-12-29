@@ -1,0 +1,166 @@
+﻿@using ReUseConnect.Web.Models.Enums
+@model ReUseConnect.Web.Models.MarketplaceIndexViewModel
+
+@{
+    ViewData["Title"] = "Marketplace";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-0">Marketplace</h2>
+            <p class="text-muted mb-0">Browse available donations and reusable items from individuals.</p>
+        </div>
+        @if (User.IsInRole("NGO"))
+        {
+            <div class="d-flex gap-2">
+                <a asp-controller="Organizations" asp-action="Profile" class="btn btn-outline-primary">
+                    NGO Profile
+                </a>
+                <a asp-controller="Requests" asp-action="MyRequests" class="btn btn-outline-success">
+                    My Requests
+                </a>
+            </div>
+        }
+    </div>
+
+    @if (User.IsInRole("NGO") && !Model.IsVerifiedNgo)
+    {
+        if (!Model.HasOrganizationProfile)
+        {
+            <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>Complete your NGO profile and upload your registration document to request items.</span>
+                <a asp-controller="Organizations" asp-action="Edit" class="btn btn-sm btn-warning">Complete Profile</a>
+            </div>
+        }
+        else if (Model.OrganizationStatus == VerificationStatus.Rejected)
+        {
+            <div class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>Your NGO verification was rejected. Resubmit your profile to send interest requests.</span>
+                <a asp-controller="Organizations" asp-action="Edit" class="btn btn-sm btn-danger">Resubmit Profile</a>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                Your NGO profile is currently <strong>Pending</strong> Admin verification. You can browse now and send requests once verified.
+            </div>
+        }
+    }
+
+    <form method="get" asp-action="Index" class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Item name or keyword..." />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Category</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">All Categories</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Type</label>
+                    <select name="listingType" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="@ListingType.Donate" selected="@(Model.ListingType == ListingType.Donate)">Donate (Free)</option>
+                        <option value="@ListingType.Sell" selected="@(Model.ListingType == ListingType.Sell)">Sell</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="location" value="@Model.Location" class="form-control" placeholder="City / area" />
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label">Max ₹</label>
+                    <input type="number" name="maxPrice" value="@Model.MaxPrice" min="0" step="1" class="form-control" placeholder="Any" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Sort By</label>
+                    <select name="sortBy" class="form-select">
+                        <option value="newest" selected="@(Model.SortBy == "newest")">Newest First</option>
+                        <option value="price_asc" selected="@(Model.SortBy == "price_asc")">Price: Low to High</option>
+                        <option value="price_desc" selected="@(Model.SortBy == "price_desc")">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+                <button type="submit" class="btn btn-success">Apply Filters</button>
+            </div>
+        </div>
+    </form>
+
+    <p class="text-muted small mb-3">Showing <strong>@Model.Products.Count</strong> available listing(s).</p>
+
+    @if (!Model.Products.Any())
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h5>No listings match your filters</h5>
+                <p class="text-muted mb-3">Try clearing filters or searching with a broader keyword.</p>
+                <a asp-action="Index" class="btn btn-outline-success">View All Listings</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model.Products)
+            {
+                var isDonate = item.ListingType == ListingType.Donate;
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0">
+                        @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath" class="card-img-top" alt="@item.ProductName" style="height: 210px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 210px;">
+                                No Image Available
+                            </div>
+                        }
+
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                <span class="badge @(isDonate ? "bg-success" : "bg-primary")">
+                                    @(isDonate ? "Donate" : "Sell")
+                                </span>
+                                <span class="badge bg-light text-dark border">
+                                    @(item.Category?.Name ?? "Uncategorized")
+                                </span>
+                            </div>
+
+                            <h5 class="card-title mb-1">@item.ProductName</h5>
+                            <p class="text-muted small mb-2">
+                                @item.Condition &bull; Qty: @item.Quantity &bull; @item.Location
+                            </p>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2">
+                                <span class="fw-bold fs-5 @(isDonate ? "text-success" : "text-dark")">
+                                    @(isDonate ? "Free" : $"₹{item.Price:N2}")
+                                </span>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -41,12 +41,27 @@
                         <li class="nav-item">
                             <a class="nav-link rc-nav-link @(currentController == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link rc-nav-link @(currentController == "Marketplace" ? "active" : "")" asp-area="" asp-controller="Marketplace" asp-action="Index">Marketplace</a>
+                        </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             @if (User.IsInRole("Individual"))
                             {
                                 <li class="nav-item">
                                     <a class="nav-link rc-nav-link @(currentController == "Products" ? "active" : "")" asp-area="" asp-controller="Products" asp-action="Index">My Listings</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link rc-nav-link @(currentController == "Requests" ? "active" : "")" asp-area="" asp-controller="Requests" asp-action="Incoming">Incoming Requests</a>
+                                </li>
+                            }
+                            @if (User.IsInRole("NGO"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link rc-nav-link @(currentController == "Organizations" ? "active" : "")" asp-area="" asp-controller="Organizations" asp-action="Profile">NGO Profile</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link rc-nav-link @(currentController == "Requests" ? "active" : "")" asp-area="" asp-controller="Requests" asp-action="MyRequests">My Requests</a>
                                 </li>
                             }
                             @if (!User.IsInRole("Admin"))

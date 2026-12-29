@@ -1,0 +1,156 @@
+﻿@using ReUseConnect.Web.Models.Enums
+@model List<ReUseConnect.Web.Models.InterestRequestRowViewModel>
+
+@{
+    ViewData["Title"] = "Incoming Requests";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-0">Incoming Interest Requests</h2>
+            <p class="text-muted mb-0">Review requests from verified NGOs on your listings.</p>
+        </div>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary">My Listings</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <h5>No incoming requests yet</h5>
+                <p class="text-muted mb-3">When verified NGOs show interest in your listings, they will appear here.</p>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-primary">Manage My Listings</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Listing</th>
+                            <th>Requesting NGO</th>
+                            <th>Type / Price</th>
+                            <th>Status</th>
+                            <th>Contact Details</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model)
+                        {
+                            var isDonate = row.ListingType == ListingType.Donate;
+                            var statusBadge = row.Status switch
+                            {
+                                RequestStatus.Accepted => "bg-success",
+                                RequestStatus.Declined => "bg-danger",
+                                RequestStatus.Cancelled => "bg-secondary",
+                                _ => "bg-warning text-dark"
+                            };
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrWhiteSpace(row.ProductImagePath))
+                                        {
+                                            <img src="@row.ProductImagePath" alt="@row.ProductName" class="rounded" style="width: 48px; height: 48px; object-fit: cover;" />
+                                        }
+                                        <div>
+                                            <a asp-controller="Marketplace" asp-action="Details" asp-route-id="@row.ProductId" class="fw-semibold text-decoration-none">
+                                                @row.ProductName
+                                            </a>
+                                            <div class="text-muted small">@row.CreatedAt.ToString("dd MMM yyyy")</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@row.OtherPartyName</td>
+                                <td>
+                                    <span class="badge @(isDonate ? "bg-success" : "bg-primary")">@row.ListingType</span>
+                                    <div class="small mt-1">@(isDonate ? "Free" : $"₹{row.Price:N2}")</div>
+                                </td>
+                                <td><span class="badge @statusBadge">@row.Status</span></td>
+                                <td>
+                                    @if (row.BothApprovedContact)
+                                    {
+                                        <div class="small">
+                                            <div><strong>Email:</strong> @row.OtherPartyEmail</div>
+                                            <div><strong>Phone:</strong> @(string.IsNullOrWhiteSpace(row.OtherPartyPhone) ? "Not provided" : row.OtherPartyPhone)</div>
+                                        </div>
+                                    }
+                                    else if (row.Status == RequestStatus.Accepted)
+                                    {
+                                        if (row.OwnerApprovedContactShare)
+                                        {
+                                            <span class="badge bg-info text-dark">Waiting for NGO</span>
+                                        }
+                                        else if (row.RequesterApprovedContactShare)
+                                        {
+                                            <span class="badge bg-warning text-dark">NGO Approved &ndash; Your Turn</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Pending both approvals</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">&mdash;</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                        @if (row.Status == RequestStatus.Pending)
+                                        {
+                                            <form asp-action="Accept" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@row.RequestId" />
+                                                <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                            </form>
+                                            <form asp-action="Decline" method="post" onsubmit="return confirm('Decline this interest request?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@row.RequestId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                                            </form>
+                                        }
+                                        else if (row.Status == RequestStatus.Accepted)
+                                        {
+                                            @if (!row.OwnerApprovedContactShare)
+                                            {
+                                                <form asp-action="ApproveContactShare" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@row.RequestId" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">Approve Contact Share</button>
+                                                </form>
+                                            }
+                                            <a asp-controller="Messages" asp-action="Thread" asp-route-id="@row.RequestId" class="btn btn-sm btn-success">
+                                                Open Chat
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

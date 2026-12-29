@@ -1,0 +1,100 @@
+﻿@using ReUseConnect.Web.Models.Enums
+@model ReUseConnect.Web.Models.Organization
+
+@{
+    ViewData["Title"] = "NGO Verification Profile";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">NGO Verification Profile</h2>
+        @if (Model != null)
+        {
+            <a asp-action="Edit" class="btn btn-outline-primary">Edit / Resubmit Profile</a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model == null)
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <h4>Complete Your Organization Profile</h4>
+                <p class="text-muted mb-4">
+                    Submit your NGO details and registration document so an Admin can verify your account.
+                    Verification is required before sending interest requests on listings.
+                </p>
+                <a asp-action="Edit" class="btn btn-success btn-lg">Create NGO Profile</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        var badgeClass = Model.VerificationStatus switch
+        {
+            VerificationStatus.Verified => "bg-success",
+            VerificationStatus.Rejected => "bg-danger",
+            _ => "bg-warning text-dark"
+        };
+
+        var statusMessage = Model.VerificationStatus switch
+        {
+            VerificationStatus.Verified => "Your NGO is verified. You can browse listings and send interest requests.",
+            VerificationStatus.Rejected => "Your verification was rejected. Please review your details/document and resubmit.",
+            _ => "Your verification is currently pending Admin review."
+        };
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <strong>Verification Status:</strong>
+                    <span class="badge @badgeClass fs-6">@Model.VerificationStatus</span>
+                </div>
+
+                <div class="alert @(Model.VerificationStatus == VerificationStatus.Verified ? "alert-success" : Model.VerificationStatus == VerificationStatus.Rejected ? "alert-danger" : "alert-warning")">
+                    @statusMessage
+                </div>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Organization Name</dt>
+                    <dd class="col-sm-9">@Model.OrganizationName</dd>
+
+                    <dt class="col-sm-3">Registration Number</dt>
+                    <dd class="col-sm-9">@Model.RegistrationNumber</dd>
+
+                    <dt class="col-sm-3">Office Address</dt>
+                    <dd class="col-sm-9">@Model.Address</dd>
+
+                    <dt class="col-sm-3">Verification Document</dt>
+                    <dd class="col-sm-9">
+                        @if (!string.IsNullOrWhiteSpace(Model.DocumentPath))
+                        {
+                            <a href="@Model.DocumentPath" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                                View Uploaded Document
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-danger">No document uploaded</span>
+                        }
+                    </dd>
+                </dl>
+
+                @if (Model.VerificationStatus == VerificationStatus.Verified)
+                {
+                    <hr />
+                    <a asp-controller="Marketplace" asp-action="Index" class="btn btn-success">
+                        Browse Marketplace
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>
