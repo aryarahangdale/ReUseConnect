@@ -72,4 +72,25 @@ public class NotificationsController : Controller
         TempData["Success"] = "All notifications marked as read.";
         return RedirectToAction(nameof(Index));
     }
+    [HttpGet]
+    public async Task<IActionResult> BadgeCounts()
+    {
+        var userId = _userManager.GetUserId(User);
+        if (string.IsNullOrEmpty(userId))
+            return Json(new { unreadNotifications = 0, pendingIncomingRequests = 0 });
+
+        var unreadNotifications = await _db.Notifications
+            .AsNoTracking()
+            .CountAsync(n => n.UserId == userId && !n.IsRead);
+
+        var pendingIncomingRequests = 0;
+        if (User.IsInRole("Individual") || User.IsInRole("Admin"))
+        {
+            pendingIncomingRequests = await _db.InterestRequests
+                .AsNoTracking()
+                .CountAsync(r => r.OwnerId == userId && r.Status == ReUseConnect.Web.Models.Enums.RequestStatus.Pending);
+        }
+
+        return Json(new { unreadNotifications, pendingIncomingRequests });
+    }
 }

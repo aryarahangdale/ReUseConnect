@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ReUseConnect.Web.Data;
 using ReUseConnect.Web.Models;
+using ReUseConnect.Web.Services;
 
 namespace ReUseConnect.Web.Controllers;
 
@@ -13,11 +14,16 @@ public class ReportsController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly NotificationService _notifications;
 
-    public ReportsController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+    public ReportsController(
+        ApplicationDbContext db,
+        UserManager<ApplicationUser> userManager,
+        NotificationService notifications)
     {
         _db = db;
         _userManager = userManager;
+        _notifications = notifications;
     }
 
     [HttpGet]
@@ -66,6 +72,14 @@ public class ReportsController : Controller
 
         _db.Reports.Add(model);
         await _db.SaveChangesAsync();
+
+        var admins = await _userManager.GetUsersInRoleAsync("Admin");
+        foreach (var admin in admins)
+        {
+            await _notifications.CreateAsync(
+                admin.Id,
+                $"A new report (#{model.Id}) has been submitted and is open for review.");
+        }
 
         TempData["Success"] = "Thank you. Your report has been submitted to the admin team.";
         return RedirectToAction("Index", "Home");

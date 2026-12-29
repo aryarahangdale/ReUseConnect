@@ -1,130 +1,109 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 
-namespace ReUseConnect.Web.Services
+namespace ReUseConnect.Web.Services;
+
+public class ImageUploadService : IImageUploadService
 {
-    public class ImageUploadService : IImageUploadService
-    {
-        private const long MaxFileSizeBytes = 5 * 1024 * 1024; // 5 MB
-        private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+    private const long MaxBytes = 5 * 1024 * 1024; // 5 MB
+
+    private static readonly Dictionary<string, string[]> AllowedMimeByExtension =
+        new(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".webp"
+            [".jpg"] = new[] { "image/jpeg", "image/pjpeg" },
+            [".jpeg"] = new[] { "image/jpeg", "image/pjpeg" },
+            [".png"] = new[] { "image/png" },
+            [".webp"] = new[] { "image/webp" }
         };
 
-        private static readonly byte[] JpegSignature = [0xFF, 0xD8, 0xFF];
-        private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    private readonly IWebHostEnvironment _env;
 
-        private readonly string _webRootPath;
-        private readonly string _uploadsFolderFullPath;
+    public ImageUploadService(IWebHostEnvironment env)
+    {
+        _env = env;
+    }
 
-        public ImageUploadService(IWebHostEnvironment env)
+    public async Task<(bool Success, string? RelativePath, string? ErrorMessage)> SaveProductImageAsync(
+        IFormFile file,
+        CancellationToken ct = default)
+    {
+        if (file == null || file.Length == 0)
+            return (false, null, "Please upload a product image.");
+
+        if (file.Length > MaxBytes)
+            return (false, null, "Image size must be 5 MB or less.");
+
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!AllowedMimeByExtension.TryGetValue(ext, out var allowedMimes))
+            return (false, null, "Only JPG, JPEG, PNG, and WEBP images are allowed.");
+
+        if (string.IsNullOrWhiteSpace(file.ContentType) ||
+            !allowedMimes.Contains(file.ContentType, StringComparer.OrdinalIgnoreCase))
         {
-            _webRootPath = !string.IsNullOrWhiteSpace(env.WebRootPath)
-                ? env.WebRootPath
-                : Path.Combine(env.ContentRootPath, "wwwroot");
-
-            _uploadsFolderFullPath = Path.GetFullPath(
-                Path.Combine(_webRootPath, "uploads", "products"));
+            return (false, null, "Invalid image content type. Please upload a valid JPG, PNG, or WEBP file.");
         }
 
-        public async Task<(bool Success, string? RelativePath, string? ErrorMessage)> SaveProductImageAsync(IFormFile file)
+        if (!await HasValidMagicBytesAsync(file, ext, ct))
+            return (false, null, "The uploaded file content does not match a valid JPG, PNG, or WEBP image.");
+
+        var uploadsDir = Path.Combine(_env.WebRootPath, "uploads", "products");
+        Directory.CreateDirectory(uploadsDir);
+
+        var fileName = $"{Guid.NewGuid():N}{ext}";
+        var fullPath = Path.Combine(uploadsDir, fileName);
+
+        await using var stream = new FileStream(fullPath, FileMode.Create);
+        await file.CopyToAsync(stream, ct);
+
+        return (true, $"/uploads/products/{fileName}", null);
+    }
+
+    public void DeleteProductImage(string? relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath))
+            return;
+
+        // Only delete uploaded product files (protects seed images and NGO docs)
+        if (!relativePath.StartsWith("/uploads/products/", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var productsRoot = Path.GetFullPath(Path.Combine(_env.WebRootPath, "uploads", "products"));
+        var trimmed = relativePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+        var fullPath = Path.GetFullPath(Path.Combine(_env.WebRootPath, trimmed));
+
+        if (!fullPath.StartsWith(productsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (File.Exists(fullPath))
+            File.Delete(fullPath);
+    }
+
+    private static async Task<bool> HasValidMagicBytesAsync(
+        IFormFile file,
+        string ext,
+        CancellationToken ct)
+    {
+        var header = new byte[12];
+        await using var readStream = file.OpenReadStream();
+        var bytesRead = await readStream.ReadAsync(header.AsMemory(0, header.Length), ct);
+
+        return ext switch
         {
-            if (file == null || file.Length == 0)
-                return (false, null, "Please select a valid image file.");
+            ".jpg" or ".jpeg" =>
+                bytesRead >= 3 &&
+                header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
 
-            if (file.Length > MaxFileSizeBytes)
-                return (false, null, "Image size must be 5 MB or less.");
+            ".png" =>
+                bytesRead >= 8 &&
+                header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47 &&
+                header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A,
 
-            var extension = Path.GetExtension(file.FileName)?.ToLowerInvariant();
-            if (string.IsNullOrWhiteSpace(extension) || !AllowedExtensions.Contains(extension))
-                return (false, null, "Only .jpg, .jpeg, .png, and .webp images are allowed.");
+            ".webp" =>
+                bytesRead >= 12 &&
+                header[0] == 0x52 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x46 && // RIFF
+                header[8] == 0x57 && header[9] == 0x45 && header[10] == 0x42 && header[11] == 0x50, // WEBP
 
-            if (!await HasValidMagicBytesAsync(file, extension))
-                return (false, null, "The uploaded file is not a valid image (file signature mismatch).");
-
-            Directory.CreateDirectory(_uploadsFolderFullPath);
-
-            var uniqueFileName = $"{Guid.NewGuid():N}{extension}";
-            var targetFullPath = Path.GetFullPath(Path.Combine(_uploadsFolderFullPath, uniqueFileName));
-
-            // Path traversal guard
-            if (!IsInsideUploadsFolder(targetFullPath))
-                return (false, null, "Invalid upload path.");
-
-            await using (var targetStream = new FileStream(targetFullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                await file.CopyToAsync(targetStream);
-            }
-
-            return (true, $"/uploads/products/{uniqueFileName}", null);
-        }
-
-        public void DeleteProductImage(string? relativePath)
-        {
-            if (string.IsNullOrWhiteSpace(relativePath))
-                return;
-
-            try
-            {
-                var trimmed = relativePath.TrimStart('/', '\\')
-                    .Replace('/', Path.DirectorySeparatorChar)
-                    .Replace('\\', Path.DirectorySeparatorChar);
-
-                var candidateFullPath = Path.GetFullPath(Path.Combine(_webRootPath, trimmed));
-
-                if (!IsInsideUploadsFolder(candidateFullPath))
-                    return;
-
-                if (File.Exists(candidateFullPath))
-                    File.Delete(candidateFullPath);
-            }
-            catch (IOException)
-            {
-                // Ignore transient file-lock issues so Edit does not crash
-            }
-            catch (UnauthorizedAccessException)
-            {
-                // Ignore permission errors on cleanup
-            }
-        }
-
-        private bool IsInsideUploadsFolder(string fullPath)
-        {
-            var baseWithSeparator = _uploadsFolderFullPath.TrimEnd(Path.DirectorySeparatorChar)
-                                    + Path.DirectorySeparatorChar;
-            return fullPath.StartsWith(baseWithSeparator, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static async Task<bool> HasValidMagicBytesAsync(IFormFile file, string extension)
-        {
-            var header = await ReadHeaderBytesAsync(file, 12);
-
-            return extension switch
-            {
-                ".jpg" or ".jpeg" => header.Length >= 3 && header[..3].SequenceEqual(JpegSignature),
-                ".png" => header.Length >= 8 && header[..8].SequenceEqual(PngSignature),
-                ".webp" => header.Length >= 12
-                           && header[..4].SequenceEqual("RIFF"u8)
-                           && header[8..12].SequenceEqual("WEBP"u8),
-                _ => false
-            };
-        }
-
-        private static async Task<byte[]> ReadHeaderBytesAsync(IFormFile file, int count)
-        {
-            var buffer = new byte[count];
-            await using var stream = file.OpenReadStream();
-            var totalRead = 0;
-
-            while (totalRead < count)
-            {
-                var read = await stream.ReadAsync(buffer.AsMemory(totalRead, count - totalRead));
-                if (read == 0)
-                    break;
-                totalRead += read;
-            }
-
-            return totalRead < count ? buffer[..totalRead] : buffer;
-        }
+            _ => false
+        };
     }
 }

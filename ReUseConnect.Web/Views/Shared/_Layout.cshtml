@@ -13,6 +13,18 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ReUseConnect.Web.styles.css" asp-append-version="true" />
+    <style>
+        .rc-nav-highlight {
+            font-weight: 700 !important;
+            color: #065f46 !important;
+        }
+
+        .rc-nav-badge {
+            font-size: 0.7rem;
+            padding: 0.25em 0.55em;
+            vertical-align: middle;
+        }
+    </style>
 </head>
 <body>
     <header class="sticky-top">
@@ -52,7 +64,10 @@
                                     <a class="nav-link rc-nav-link @(currentController == "Products" ? "active" : "")" asp-area="" asp-controller="Products" asp-action="Index">My Listings</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link rc-nav-link @(currentController == "Requests" ? "active" : "")" asp-area="" asp-controller="Requests" asp-action="Incoming">Incoming Requests</a>
+                                    <a id="nav-incoming-link" class="nav-link rc-nav-link @(currentController == "Requests" ? "active" : "")" asp-area="" asp-controller="Requests" asp-action="Incoming">
+                                        Incoming Requests
+                                        <span id="nav-incoming-badge" class="badge rounded-pill bg-danger ms-1 rc-nav-badge d-none">0</span>
+                                    </a>
                                 </li>
                             }
                             @if (User.IsInRole("NGO"))
@@ -71,7 +86,10 @@
                                 </li>
                             }
                             <li class="nav-item">
-                                <a class="nav-link rc-nav-link @(currentController == "Notifications" ? "active" : "")" asp-area="" asp-controller="Notifications" asp-action="Index">Notifications</a>
+                                <a id="nav-notifications-link" class="nav-link rc-nav-link @(currentController == "Notifications" ? "active" : "")" asp-area="" asp-controller="Notifications" asp-action="Index">
+                                    Notifications
+                                    <span id="nav-notifications-badge" class="badge rounded-pill bg-danger ms-1 rc-nav-badge d-none">0</span>
+                                </a>
                             </li>
                             @if (!User.IsInRole("Admin"))
                             {
@@ -114,6 +132,46 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script>
+            (function () {
+                const notifLink = document.getElementById('nav-notifications-link');
+                const notifBadge = document.getElementById('nav-notifications-badge');
+                const incomingLink = document.getElementById('nav-incoming-link');
+                const incomingBadge = document.getElementById('nav-incoming-badge');
+
+                function updateBadge(link, badge, count) {
+                    if (!badge || !link) return;
+                    if (count > 0) {
+                        badge.textContent = count > 99 ? '99+' : count;
+                        badge.classList.remove('d-none');
+                        link.classList.add('rc-nav-highlight');
+                    } else {
+                        badge.classList.add('d-none');
+                        link.classList.remove('rc-nav-highlight');
+                    }
+                }
+
+                async function refreshBadgeCounts() {
+                    try {
+                        const res = await fetch('/Notifications/BadgeCounts', { cache: 'no-store' });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        updateBadge(notifLink, notifBadge, data.unreadNotifications || 0);
+                        updateBadge(incomingLink, incomingBadge, data.pendingIncomingRequests || 0);
+                    } catch (e) {
+                        // Silently ignore transient polling errors
+                    }
+                }
+
+                refreshBadgeCounts();
+                setInterval(refreshBadgeCounts, 10000);
+            })();
+        </script>
+    }
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

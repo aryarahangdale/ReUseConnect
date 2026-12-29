@@ -2,6 +2,7 @@
 @using ReUseConnect.Web.Models.Enums
 @{
     ViewData["Title"] = "Edit Listing";
+    var hasExistingImage = !string.IsNullOrWhiteSpace(Model.ExistingImagePath);
     var statusBadge = Model.Status switch
     {
         ProductStatus.Available => "bg-success",
@@ -91,16 +92,32 @@
                     </div>
 
                     <div class="col-12">
-                        <label asp-for="ImageFile" class="form-label fw-semibold">Replace Image (optional)</label>
-                        @if (!string.IsNullOrWhiteSpace(Model.ExistingImagePath))
+                        <label asp-for="ImageFile" class="form-label fw-semibold">
+                            @if (hasExistingImage)
+                            {
+                                <span>Replace Image (optional)</span>
+                            }
+                            else
+                            {
+                                <span>Product Image <span class="text-danger">*</span></span>
+                            }
+                        </label>
+                        @if (hasExistingImage)
                         {
                             <div class="mb-2">
                                 <div class="small text-muted mb-1">Current Photo:</div>
                                 <img src="@Model.ExistingImagePath" alt="Current listing image" class="rounded border" style="max-height: 150px;" />
                             </div>
                         }
-                        <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" id="imageFileInput" />
-                        <div class="form-text">Leave blank to keep the current photo. Uploading a new photo automatically deletes the old one.</div>
+                        <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp"
+                               class="form-control" id="imageFileInput"
+                               required="@(hasExistingImage ? null : "required")"
+                               data-msg-required="A product image is required." />
+                        <div class="form-text">
+                            @(hasExistingImage
+                                ? "Leave blank to keep the current photo. Uploading a new photo automatically deletes the old one."
+                                : "A product image is required because this listing does not have a photo yet. Accepted: .jpg, .jpeg, .png, .webp (max 5 MB).")
+                        </div>
                         <span asp-validation-for="ImageFile" class="text-danger small"></span>
                         <div class="mt-2">
                             <img id="imagePreview" src="#" alt="New preview" class="rounded border d-none" style="max-height: 150px;" />

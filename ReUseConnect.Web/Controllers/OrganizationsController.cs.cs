@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using ReUseConnect.Web.Data;
 using ReUseConnect.Web.Models;
 using ReUseConnect.Web.Models.Enums;
+using ReUseConnect.Web.Services;
 
 namespace ReUseConnect.Web.Controllers;
 
@@ -17,15 +18,18 @@ public class OrganizationsController : Controller
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _env;
+    private readonly NotificationService _notifications;
 
     public OrganizationsController(
         ApplicationDbContext db,
         UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment env)
+        IWebHostEnvironment env,
+        NotificationService notifications)
     {
         _db = db;
         _userManager = userManager;
         _env = env;
+        _notifications = notifications;
     }
 
     // GET: /Organizations/Profile
@@ -80,10 +84,25 @@ public class OrganizationsController : Controller
         var existing = await _db.Organizations
             .FirstOrDefaultAsync(o => o.UserId == userId);
 
+        var cleanName = model.OrganizationName?.Trim() ?? string.Empty;
+        var cleanRegNo = model.RegistrationNumber?.Trim() ?? string.Empty;
+        var cleanAddress = model.Address?.Trim() ?? string.Empty;
+
+        EnsureRequired(nameof(model.OrganizationName), cleanName, "Organization name is required.");
+        EnsureRequired(nameof(model.RegistrationNumber), cleanRegNo, "Registration number is required.");
+        EnsureRequired(nameof(model.Address), cleanAddress, "Office address is required.");
+
+        var isEmptyUpload = model.VerificationDocument != null && model.VerificationDocument.Length == 0;
         var hasNewFile = model.VerificationDocument != null && model.VerificationDocument.Length > 0;
         var hasExistingFile = existing != null && !string.IsNullOrWhiteSpace(existing.DocumentPath);
 
-        if (!hasNewFile && !hasExistingFile)
+        if (isEmptyUpload)
+        {
+            ModelState.AddModelError(
+                nameof(model.VerificationDocument),
+                "The uploaded file is empty. Please upload a valid PDF, JPG, or PNG file.");
+        }
+        else if (!hasNewFile && !hasExistingFile)
         {
             ModelState.AddModelError(
                 nameof(model.VerificationDocument),
@@ -124,33 +143,24 @@ public class OrganizationsController : Controller
             return View(model);
         }
 
-        var cleanName = model.OrganizationName.Trim();
-        var cleanRegNo = model.RegistrationNumber.Trim();
-        var cleanAddress = model.Address.Trim();
+        var oldDocumentPath = existing?.DocumentPath;
+        string? savedDocumentPath = oldDocumentPath;
+        string? newDocumentFullPath = null;
+        string? docsDir = null;
+        var notifyAdmins = false;
+        var isNewSubmission = existing == null;
 
-        string? savedDocumentPath = existing?.DocumentPath;
         if (hasNewFile && validatedExt != null)
         {
-            var docsDir = Path.Combine(_env.WebRootPath, "uploads", "documents");
+            docsDir = Path.Combine(_env.WebRootPath, "uploads", "documents");
             Directory.CreateDirectory(docsDir);
 
             var uniqueName = $"{Guid.NewGuid():N}{validatedExt}";
-            var fullPath = Path.Combine(docsDir, uniqueName);
+            newDocumentFullPath = Path.Combine(docsDir, uniqueName);
 
-            using (var stream = new FileStream(fullPath, FileMode.Create))
+            await using (var stream = new FileStream(newDocumentFullPath, FileMode.Create))
             {
                 await model.VerificationDocument!.CopyToAsync(stream);
-            }
-
-            // Safely remove old document if replacing
-            if (!string.IsNullOrWhiteSpace(existing?.DocumentPath))
-            {
-                var oldFileName = Path.GetFileName(existing.DocumentPath);
-                var oldFullPath = Path.Combine(docsDir, oldFileName);
-                if (System.IO.File.Exists(oldFullPath))
-                {
-                    System.IO.File.Delete(oldFullPath);
-                }
             }
 
             savedDocumentPath = $"/uploads/documents/{uniqueName}";
@@ -169,6 +179,7 @@ public class OrganizationsController : Controller
             };
 
             _db.Organizations.Add(newOrg);
+            notifyAdmins = true;
             TempData["Success"] = "NGO profile submitted! It is now pending Admin verification.";
         }
         else
@@ -186,6 +197,7 @@ public class OrganizationsController : Controller
             if (needsReReview)
             {
                 existing.VerificationStatus = VerificationStatus.Pending;
+                notifyAdmins = true;
                 TempData["Success"] = "Profile updated and resubmitted for Admin verification.";
             }
             else
@@ -194,8 +206,56 @@ public class OrganizationsController : Controller
             }
         }
 
-        await _db.SaveChangesAsync();
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch
+        {
+            if (!string.IsNullOrWhiteSpace(newDocumentFullPath) && System.IO.File.Exists(newDocumentFullPath))
+            {
+                System.IO.File.Delete(newDocumentFullPath);
+            }
+            throw;
+        }
+
+        if (notifyAdmins)
+        {
+            var admins = await _userManager.GetUsersInRoleAsync("Admin");
+            var msg = isNewSubmission
+                ? $"New NGO \"{cleanName}\" submitted its profile for verification."
+                : $"NGO \"{cleanName}\" updated its profile and is pending re-verification.";
+
+            foreach (var admin in admins)
+            {
+                await _notifications.CreateAsync(admin.Id, msg);
+            }
+        }
+
+        // Safely remove old document only after DB save succeeds
+        if (hasNewFile &&
+            docsDir != null &&
+            !string.IsNullOrWhiteSpace(oldDocumentPath) &&
+            !string.Equals(oldDocumentPath, savedDocumentPath, StringComparison.OrdinalIgnoreCase))
+        {
+            var oldFileName = Path.GetFileName(oldDocumentPath);
+            var oldFullPath = Path.Combine(docsDir, oldFileName);
+            if (System.IO.File.Exists(oldFullPath))
+            {
+                System.IO.File.Delete(oldFullPath);
+            }
+        }
+
         return RedirectToAction(nameof(Profile));
+    }
+
+    private void EnsureRequired(string fieldName, string value, string errorMessage)
+    {
+        if (string.IsNullOrWhiteSpace(value) &&
+            (!ModelState.TryGetValue(fieldName, out var entry) || entry.Errors.Count == 0))
+        {
+            ModelState.AddModelError(fieldName, errorMessage);
+        }
     }
 
     private static async Task<bool> HasValidSignatureAsync(IFormFile file, string ext)

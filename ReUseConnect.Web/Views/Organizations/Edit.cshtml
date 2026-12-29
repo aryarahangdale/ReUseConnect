@@ -1,0 +1,124 @@
+﻿@using ReUseConnect.Web.Models.Enums
+@model ReUseConnect.Web.Models.OrganizationFormViewModel
+
+@{
+    ViewData["Title"] = "Edit NGO Profile";
+    var hasExistingDoc = !string.IsNullOrWhiteSpace(Model.ExistingDocumentPath);
+    var statusBadge = Model.VerificationStatus switch
+    {
+        VerificationStatus.Verified => "bg-success",
+        VerificationStatus.Rejected => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
+
+<div class="container py-4" style="max-width: 760px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <a asp-action="Profile" class="text-decoration-none small" style="color: var(--reuse-green, #059669);">&larr; Back to NGO Profile</a>
+            <h2 class="fw-bold mt-1 mb-0" style="color: var(--reuse-dark, #064e3b);">Edit / Resubmit NGO Profile</h2>
+        </div>
+        <span class="badge @statusBadge fs-6">@Model.VerificationStatus</span>
+    </div>
+
+    @if (Model.VerificationStatus == VerificationStatus.Verified)
+    {
+        <div class="alert alert-warning" role="alert">
+            <strong>Note:</strong> Updating your registration number or uploading a new verification document will reset your status to <strong>Pending</strong> for Admin re-verification.
+        </div>
+    }
+    else if (Model.VerificationStatus == VerificationStatus.Rejected)
+    {
+        <div class="alert alert-danger" role="alert">
+            <strong>Resubmission Required:</strong> Please review your organization details, attach a clear registration document, and submit again for Admin review.
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ExistingDocumentPath" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="OrganizationName" class="form-label fw-semibold">
+                            Organization Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="OrganizationName" class="form-control"
+                               placeholder="e.g., Hope Care Foundation" required />
+                        <span asp-validation-for="OrganizationName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="RegistrationNumber" class="form-label fw-semibold">
+                            Registration Number <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="RegistrationNumber" class="form-control"
+                               placeholder="e.g., NGO/MH/2026/00101" required />
+                        <span asp-validation-for="RegistrationNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label fw-semibold">
+                            Office Address <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="Address" rows="3" class="form-control"
+                                  placeholder="Full office address" required></textarea>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="VerificationDocument" class="form-label fw-semibold">
+                            @if (hasExistingDoc)
+                            {
+                                <span>Replace Verification Document (optional)</span>
+                            }
+                            else
+                            {
+                                <span>Verification Document <span class="text-danger">*</span></span>
+                            }
+                        </label>
+
+                        @if (hasExistingDoc)
+                        {
+                            <div class="mb-2 small">
+                                <span class="text-muted">Current file:</span>
+                                <a href="@Model.ExistingDocumentPath" target="_blank" rel="noopener noreferrer" class="fw-semibold">
+                                    View Uploaded Document
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-2 small text-danger">Required — no document uploaded yet.</div>
+                        }
+
+                        <input asp-for="VerificationDocument" type="file" class="form-control"
+                               accept=".pdf,.jpg,.jpeg,.png"
+                               required="@(hasExistingDoc ? null : "required")"
+                               data-msg-required="Please upload a verification document (PDF, JPG, JPEG, or PNG)." />
+                        <div class="form-text">
+                            @(hasExistingDoc
+                                ? "Accepted formats: PDF, JPG, JPEG, PNG. Leave blank to keep your existing document."
+                                : "Required. Accepted formats: PDF, JPG, JPEG, PNG.")
+                        </div>
+                        <span asp-validation-for="VerificationDocument" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-success px-4">Save &amp; Submit for Review</button>
+                    <a asp-action="Profile" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

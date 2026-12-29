@@ -29,6 +29,98 @@ namespace ReUseConnect.Web.Controllers
 
         private string? CurrentUserId => _userManager.GetUserId(User);
 
+        // GET: /Products/Browse (Public & NGO shopping catalog)
+        [AllowAnonymous]
+        public async Task<IActionResult> Browse(
+            string? search,
+            int? categoryId,
+            ListingType? listingType,
+            string? condition,
+            string? location)
+        {
+            var query = _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.Owner)
+                .AsNoTracking()
+                .Where(p => p.Status == ProductStatus.Available && p.Owner != null && p.Owner.IsActive);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                query = query.Where(p =>
+                    p.ProductName.Contains(term) ||
+                    (p.ProductType != null && p.ProductType.Contains(term)) ||
+                    (p.Description != null && p.Description.Contains(term)));
+            }
+
+            if (categoryId.HasValue)
+            {
+                query = query.Where(p => p.CategoryId == categoryId.Value);
+            }
+
+            if (listingType.HasValue)
+            {
+                query = query.Where(p => p.ListingType == listingType.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(condition))
+            {
+                var cond = condition.Trim();
+                query = query.Where(p => p.Condition == cond);
+            }
+
+            if (!string.IsNullOrWhiteSpace(location))
+            {
+                var loc = location.Trim();
+                query = query.Where(p => p.Location != null && p.Location.Contains(loc));
+            }
+
+            ViewBag.Categories = await _context.Categories
+                .AsNoTracking()
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.Id)
+                .ToListAsync();
+
+            ViewBag.Search = search;
+            ViewBag.CategoryId = categoryId;
+            ViewBag.ListingType = listingType;
+            ViewBag.Condition = condition;
+            ViewBag.Location = location;
+
+            var isVerifiedNgo = false;
+            var hasOrgProfile = false;
+            VerificationStatus? orgStatus = null;
+
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole("NGO"))
+            {
+                var userId = CurrentUserId;
+                if (!string.IsNullOrEmpty(userId))
+                {
+                    var org = await _context.Organizations
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(o => o.UserId == userId);
+
+                    hasOrgProfile = org != null;
+                    orgStatus = org?.VerificationStatus;
+                    isVerifiedNgo = org?.VerificationStatus == VerificationStatus.Verified;
+                }
+            }
+
+            ViewBag.IsVerifiedNgo = isVerifiedNgo;
+            ViewBag.HasOrganizationProfile = hasOrgProfile;
+            ViewBag.OrganizationStatus = orgStatus;
+
+            var items = await query
+                .OrderByDescending(p => p.CreatedAt)
+                .ToListAsync();
+
+            return View(items);
+        }
+
+        // Alias so any link to /Products/MyListings opens /Products
+        [HttpGet]
+        public IActionResult MyListings() => RedirectToAction(nameof(Index));
+
         // GET: /Products
         public async Task<IActionResult> Index(string? search, ProductStatus? status)
         {
@@ -180,11 +272,21 @@ namespace ReUseConnect.Web.Controllers
             if (string.IsNullOrEmpty(userId))
                 return Challenge();
 
-            // Server-enforced price rule for Donate listings
+            // Compulsory image upload for new listings
+            if (model.ImageFile == null || model.ImageFile.Length == 0)
+            {
+                ModelState.AddModelError(nameof(model.ImageFile), "Please upload a product image.");
+            }
+
+            // Server-enforced price rule
             if (model.ListingType == ListingType.Donate)
             {
                 model.Price = null;
                 ModelState.Remove(nameof(model.Price));
+            }
+            else if (!model.Price.HasValue || model.Price <= 0)
+            {
+                ModelState.AddModelError(nameof(model.Price), "Enter a valid price for items listed for sale.");
             }
 
             if (model.CategoryId.HasValue)
@@ -220,24 +322,21 @@ namespace ReUseConnect.Web.Controllers
                 {
                     ViewBag.DuplicateWarning =
                         $"You already have an active listing named \"{trimmedName}\" in this category. " +
-                        "Click \"Yes, Post Anyway\" below if this is a separate item.";
+                        "Click \"Yes, Post Anyway\" below if this is a separate item (you will need to re-select the image if cleared).";
                     model.Categories = await GetActiveCategoriesAsync(model.CategoryId);
                     return View(model);
                 }
             }
 
-            string? uploadedImagePath = null;
-            if (model.ImageFile != null && model.ImageFile.Length > 0)
+            var uploadResult = await _imageUploadService.SaveProductImageAsync(model.ImageFile!);
+            if (!uploadResult.Success)
             {
-                var uploadResult = await _imageUploadService.SaveProductImageAsync(model.ImageFile);
-                if (!uploadResult.Success)
-                {
-                    ModelState.AddModelError(nameof(model.ImageFile), uploadResult.ErrorMessage ?? "Image upload failed.");
-                    model.Categories = await GetActiveCategoriesAsync(model.CategoryId);
-                    return View(model);
-                }
-                uploadedImagePath = uploadResult.RelativePath;
+                ModelState.AddModelError(nameof(model.ImageFile), uploadResult.ErrorMessage ?? "Image upload failed.");
+                model.Categories = await GetActiveCategoriesAsync(model.CategoryId);
+                return View(model);
             }
+
+            var uploadedImagePath = uploadResult.RelativePath!;
 
             var product = new Product
             {
@@ -323,10 +422,21 @@ namespace ReUseConnect.Web.Controllers
             if (product == null)
                 return NotFound();
 
+            // Require an upload ONLY if no image exists yet
+            var hasExistingImage = !string.IsNullOrWhiteSpace(product.ImagePath);
+            if (!hasExistingImage && (model.ImageFile == null || model.ImageFile.Length == 0))
+            {
+                ModelState.AddModelError(nameof(model.ImageFile), "A product image is required.");
+            }
+
             if (model.ListingType == ListingType.Donate)
             {
                 model.Price = null;
                 ModelState.Remove(nameof(model.Price));
+            }
+            else if (!model.Price.HasValue || model.Price <= 0)
+            {
+                ModelState.AddModelError(nameof(model.Price), "Enter a valid price for items listed for sale.");
             }
 
             if (model.CategoryId.HasValue && model.CategoryId.Value != product.CategoryId)
@@ -442,7 +552,7 @@ namespace ReUseConnect.Web.Controllers
 
         private async Task<List<SelectListItem>> GetCategoriesForEditAsync(int currentCategoryId)
         {
-            var items = await _context.Categories
+            return await _context.Categories
                 .AsNoTracking()
                 .Where(c => c.IsActive || c.Id == currentCategoryId)
                 .OrderBy(c => c.Name)
@@ -453,8 +563,6 @@ namespace ReUseConnect.Web.Controllers
                     Selected = c.Id == currentCategoryId
                 })
                 .ToListAsync();
-
-            return items;
         }
     }
 }

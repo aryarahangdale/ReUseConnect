@@ -1,0 +1,152 @@
+﻿@using ReUseConnect.Web.Models.Enums
+@model ReUseConnect.Web.Models.MarketplaceDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Product.ProductName;
+    var p = Model.Product;
+    var isDonate = p.ListingType == ListingType.Donate;
+}
+
+<div class="container py-4">
+    <a asp-action="Index" class="btn btn-link px-0 mb-3">&larr; Back to Marketplace</a>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 overflow-hidden bg-light">
+                @if (!string.IsNullOrWhiteSpace(p.ImagePath))
+                {
+                    <img src="@p.ImagePath" class="img-fluid w-100 bg-light p-2" alt="@p.ProductName" style="max-height: 460px; object-fit: contain;" />
+                }
+                else
+                {
+                    <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 360px;">
+                        No Image Available
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge @(isDonate ? "bg-success" : "bg-primary") fs-6">@p.ListingType</span>
+                <span class="badge bg-light text-dark border fs-6">@Model.CategoryName</span>
+                <span class="badge @(p.Status == ProductStatus.Available ? "bg-info text-dark" : "bg-secondary") fs-6">
+                    @p.Status
+                </span>
+            </div>
+
+            <h2 class="mb-2">@p.ProductName</h2>
+            <h3 class="fw-bold mb-3 @(isDonate ? "text-success" : "text-dark")">
+                @(isDonate ? "Free (Donation)" : $"₹{p.Price:N2}")
+            </h3>
+
+            <p class="mb-4">@p.Description</p>
+
+            <dl class="row mb-4">
+                <dt class="col-sm-4">Type</dt>
+                <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(p.ProductType) ? "—" : p.ProductType)</dd>
+
+                <dt class="col-sm-4">Condition</dt>
+                <dd class="col-sm-8">@p.Condition</dd>
+
+                <dt class="col-sm-4">Quantity</dt>
+                <dd class="col-sm-8">@p.Quantity</dd>
+
+                <dt class="col-sm-4">Location</dt>
+                <dd class="col-sm-8">@p.Location</dd>
+
+                <dt class="col-sm-4">Listed By</dt>
+                <dd class="col-sm-8">@Model.OwnerName</dd>
+
+                <dt class="col-sm-4">Posted On</dt>
+                <dd class="col-sm-8">@p.CreatedAt.ToString("dd MMM yyyy")</dd>
+            </dl>
+
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <p class="mb-2">Log in with a verified NGO account to send an interest request.</p>
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-success">Log In</a>
+                    }
+                    else if (Model.IsOwner)
+                    {
+                        <p class="text-muted mb-2">This is your listing.</p>
+                        <a asp-controller="Requests" asp-action="Incoming" class="btn btn-outline-primary">
+                            View Incoming Requests
+                        </a>
+                    }
+                    else if (User.IsInRole("NGO"))
+                    {
+                        if (Model.ExistingRequest != null && Model.ExistingRequest.Status != RequestStatus.Cancelled)
+                        {
+                            var reqBadge = Model.ExistingRequest.Status switch
+                            {
+                                RequestStatus.Accepted => "bg-success",
+                                RequestStatus.Declined => "bg-danger",
+                                _ => "bg-warning text-dark"
+                            };
+
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span>Your Request Status:</span>
+                                <span class="badge @reqBadge">@Model.ExistingRequest.Status</span>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-controller="Requests" asp-action="MyRequests" class="btn btn-primary">
+                                    View My Requests
+                                </a>
+                            </div>
+                        }
+                        else if (!Model.IsVerifiedNgo)
+                        {
+                            <p class="mb-2 text-danger">
+                                Only <strong>verified NGOs</strong> can send interest requests.
+                                Current status: <strong>@(Model.HasOrganizationProfile ? Model.OrganizationStatus.ToString() : "Profile not submitted")</strong>.
+                            </p>
+                            <a asp-controller="Organizations" asp-action="Profile" class="btn btn-warning">
+                                Go to NGO Profile
+                            </a>
+                        }
+                        else if (p.Status != ProductStatus.Available)
+                        {
+                            <p class="text-muted mb-0">This listing is currently not available for new requests.</p>
+                        }
+                        else
+                        {
+                            <form asp-controller="Requests" asp-action="Create" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.Id" />
+                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                    Send Interest Request
+                                </button>
+                            </form>
+                            <small class="text-muted d-block mt-2">
+                                Contact details remain private until both you and the seller approve sharing.
+                            </small>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Only verified NGO accounts can send interest requests on listings.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

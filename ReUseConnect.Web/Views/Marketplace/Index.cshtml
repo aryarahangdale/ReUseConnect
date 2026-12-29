@@ -125,7 +125,7 @@
                     <div class="card h-100 shadow-sm border-0">
                         @if (!string.IsNullOrWhiteSpace(item.ImagePath))
                         {
-                            <img src="@item.ImagePath" class="card-img-top" alt="@item.ProductName" style="height: 210px; object-fit: cover;" />
+                            <img src="@item.ImagePath" class="card-img-top bg-light p-2" alt="@item.ProductName" style="height: 210px; object-fit: contain;" />
                         }
                         else
                         {

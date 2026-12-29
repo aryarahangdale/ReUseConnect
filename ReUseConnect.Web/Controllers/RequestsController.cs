@@ -261,14 +261,48 @@ public class RequestsController : Controller
             return RedirectToAction(nameof(Incoming));
         }
 
+        if (request.Product == null)
+        {
+            TempData["Error"] = "Associated listing was not found.";
+            return RedirectToAction(nameof(Incoming));
+        }
+
+        if (request.Product.Status != ProductStatus.Available)
+        {
+            TempData["Error"] = "This listing is no longer available.";
+            return RedirectToAction(nameof(Incoming));
+        }
+
         request.Status = RequestStatus.Accepted;
+        request.Product.Status = ProductStatus.Unavailable;
+
+        // Auto-decline any other pending requests for this same product
+        var otherPendingRequests = await _db.InterestRequests
+            .Where(r =>
+                r.ProductId == request.ProductId &&
+                r.Id != request.Id &&
+                r.Status == RequestStatus.Pending)
+            .ToListAsync();
+
+        foreach (var other in otherPendingRequests)
+        {
+            other.Status = RequestStatus.Declined;
+        }
+
         await _db.SaveChangesAsync();
 
         await _notificationService.CreateAsync(
             request.RequesterId,
-            $"Your interest request for \"{request.Product?.ProductName ?? "a listing"}\" was accepted! You can now chat and approve contact sharing.");
+            $"Your interest request for \"{request.Product.ProductName}\" was accepted! You can now chat and approve contact sharing.");
 
-        TempData["Success"] = "Request accepted! Use Chat or Approve Contact Share to coordinate handover.";
+        foreach (var other in otherPendingRequests)
+        {
+            await _notificationService.CreateAsync(
+                other.RequesterId,
+                $"\"{request.Product.ProductName}\" is no longer available, so your request was declined.");
+        }
+
+        TempData["Success"] = "Request accepted! The listing is now marked Unavailable. Use Chat or Approve Contact Share to coordinate handover.";
         return RedirectToAction(nameof(Incoming));
     }
 
