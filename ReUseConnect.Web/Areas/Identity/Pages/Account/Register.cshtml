@@ -17,19 +17,19 @@
         <div class="d-flex flex-column gap-3">
             <div class="rc-auth-check">
                 <span class="rc-auth-check-icon">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                 </span>
                 <span>Individual accounts publish donations &amp; resale listings</span>
             </div>
             <div class="rc-auth-check">
                 <span class="rc-auth-check-icon">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                 </span>
                 <span>NGO accounts undergo admin verification for trust</span>
             </div>
             <div class="rc-auth-check">
                 <span class="rc-auth-check-icon">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                 </span>
                 <span>Admin privileges are assigned strictly server-side</span>
             </div>
@@ -67,10 +67,17 @@
                 </div>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Input.Email" class="form-label small fw-semibold">Email address</label>
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Input.Email" class="form-label small fw-semibold">Email address</label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Input.PhoneNumber" class="form-label small fw-semibold">Phone Number</label>
+                    <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" placeholder="e.g., 9876543210" />
+                    <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                </div>
             </div>
 
             <div class="row g-3 mb-4">

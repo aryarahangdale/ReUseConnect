@@ -24,18 +24,18 @@
                     @if (!User.IsInRole("Admin"))
                     {
                         <a asp-controller="Messages" asp-action="Index" class="btn btn-success px-4 py-2 d-inline-flex align-items-center gap-2">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
                             <span>Open Messages</span>
                         </a>
                     }
                     <a asp-controller="Notifications" asp-action="Index" class="btn btn-outline-success px-4 py-2 d-inline-flex align-items-center gap-2">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
                         <span>Notifications</span>
                     </a>
                     @if (User.IsInRole("Admin"))
                     {
                         <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-dark px-4 py-2 d-inline-flex align-items-center gap-2">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
                             <span>Admin Console</span>
                         </a>
                     }
@@ -51,15 +51,15 @@
 
             <div class="d-flex flex-wrap gap-4 small fw-medium" style="color: var(--reuse-muted);">
                 <span class="d-inline-flex align-items-center gap-1">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                     Admin-verified NGOs
                 </span>
                 <span class="d-inline-flex align-items-center gap-1">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                     Private in-app messaging
                 </span>
                 <span class="d-inline-flex align-items-center gap-1">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                     Role-based security
                 </span>
             </div>
@@ -75,7 +75,7 @@
                 <div class="d-flex flex-column gap-2">
                     <div class="rc-preview-step">
                         <div class="rc-icon-box rc-icon-emerald" style="width: 36px; height: 36px;">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>
                         </div>
                         <div>
                             <div class="fw-bold small">Item listed by Individual</div>
@@ -85,7 +85,7 @@
 
                     <div class="rc-preview-step">
                         <div class="rc-icon-box rc-icon-emerald" style="width: 36px; height: 36px;">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
                         </div>
                         <div>
                             <div class="fw-bold small">Verified NGO sends request</div>
@@ -95,7 +95,7 @@
 
                     <div class="rc-preview-step highlight">
                         <div class="rc-icon-box bg-success text-white" style="width: 36px; height: 36px;">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                         </div>
                         <div>
                             <div class="fw-bold small" style="color: var(--reuse-dark);">Mutual consent unlocked</div>
@@ -115,12 +115,12 @@
     </div>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-5">
     <div class="col-md-4">
         <div class="card card-hover p-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div class="rc-icon-box rc-icon-emerald">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
                 </div>
                 <span class="rc-step-badge">Step 01</span>
             </div>
@@ -135,7 +135,7 @@
         <div class="card card-hover p-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div class="rc-icon-box rc-icon-emerald">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
                 </div>
                 <span class="rc-step-badge">Step 02</span>
             </div>
@@ -150,7 +150,7 @@
         <div class="card card-hover p-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div class="rc-icon-box rc-icon-emerald">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
                 </div>
                 <span class="rc-step-badge">Step 03</span>
             </div>
@@ -161,3 +161,62 @@
         </div>
     </div>
 </div>
+
+<!-- About Us & Contact Us -->
+<section id="about-contact" class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="rc-step-badge mb-1">About Us</div>
+            <h2 class="h4 fw-bold mb-3">Reducing waste through verified community giving</h2>
+            <p class="text-muted small mb-3" style="line-height: 1.7;">
+                <strong>ReUseConnect</strong> is a role-based resource exchange platform built to make donating and reselling usable items safe, transparent, and impactful. By connecting everyday individuals directly with admin-verified NGOs, we help keep furniture, books, electronics, and medical essentials in circulation instead of going to waste.
+            </p>
+            <div class="d-flex flex-wrap gap-3 small fw-medium" style="color: var(--reuse-dark);">
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">Document-Verified NGOs</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">Privacy-First Chat</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">Admin Moderation &amp; Reports</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5" id="contact-us">
+        <div class="card p-4 h-100">
+            <div class="rc-step-badge mb-1">Contact Us</div>
+            <h2 class="h4 fw-bold mb-3">Get in touch</h2>
+            <p class="text-muted small mb-3">
+                Have questions about NGO verification, listings, or account support? Reach out to our team:
+            </p>
+            <div class="d-flex flex-column gap-2 small">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rc-icon-box rc-icon-emerald" style="width: 32px; height: 32px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+                    </span>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Email</div>
+                        <a href="mailto:support@reuseconnect.org" class="fw-semibold text-decoration-none" style="color: var(--reuse-dark);">support@reuseconnect.org</a>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rc-icon-box rc-icon-emerald" style="width: 32px; height: 32px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                    </span>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Location</div>
+                        <div class="fw-semibold" style="color: var(--reuse-dark);">Nagpur, Maharashtra, India</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rc-icon-box rc-icon-emerald" style="width: 32px; height: 32px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                    </span>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Support Hours</div>
+                        <div class="fw-semibold" style="color: var(--reuse-dark);">Mon – Fri, 9:00 AM – 6:00 PM IST</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -46,13 +46,14 @@ public static class SeedData
         if (env != null && !env.IsDevelopment())
             return;
 
-        // 3. Seed Shared Demo Users
+        // 3. Seed Shared Demo Users (with demo phone numbers)
         await EnsureUserAsync(
             userManager,
             email: "Khushii@gmail.com",
             password: "Pass@1234",
             fullName: "Khushi Rajput",
             location: "Central Office",
+            phoneNumber: "9876543210",
             role: "Admin");
 
         var individualUser = await EnsureUserAsync(
@@ -61,6 +62,7 @@ public static class SeedData
             password: "Pass@1234",
             fullName: "Arya Rahangdale",
             location: "Sector 4, Main Road",
+            phoneNumber: "9876543211",
             role: "Individual");
 
         var verifiedNgoUser = await EnsureUserAsync(
@@ -69,6 +71,7 @@ public static class SeedData
             password: "Pass@1234",
             fullName: "Hope Care Foundation",
             location: "Civil Lines",
+            phoneNumber: "9876543212",
             role: "NGO");
 
         var pendingNgoUser = await EnsureUserAsync(
@@ -77,6 +80,7 @@ public static class SeedData
             password: "Pass@1234",
             fullName: "GreenBridge Trust",
             location: "Station Road",
+            phoneNumber: "9876543213",
             role: "NGO");
 
         // 4. Seed Demo NGO Organization Records
@@ -181,6 +185,7 @@ public static class SeedData
         string password,
         string fullName,
         string location,
+        string phoneNumber,
         string role)
     {
         var user = await userManager.FindByEmailAsync(email);
@@ -193,6 +198,7 @@ public static class SeedData
                 EmailConfirmed = true,
                 FullName = fullName,
                 Location = location,
+                PhoneNumber = phoneNumber,
                 IsActive = true
             };
 
@@ -202,6 +208,11 @@ public static class SeedData
                 var errors = string.Join("; ", createResult.Errors.Select(e => e.Description));
                 throw new InvalidOperationException($"Failed to seed user '{email}': {errors}");
             }
+        }
+        else if (string.IsNullOrWhiteSpace(user.PhoneNumber))
+        {
+            user.PhoneNumber = phoneNumber;
+            await userManager.UpdateAsync(user);
         }
 
         if (!await userManager.IsInRoleAsync(user, role))

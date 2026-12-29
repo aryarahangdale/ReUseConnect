@@ -55,6 +55,12 @@ public class RegisterModel : PageModel
         [Display(Name = "Email")]
         public string Email { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Phone number is required.")]
+        [Phone(ErrorMessage = "Enter a valid phone number.")]
+        [StringLength(20, ErrorMessage = "Phone number cannot exceed 20 characters.")]
+        [Display(Name = "Phone Number")]
+        public string PhoneNumber { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "Password is required.")]
         [StringLength(100, MinimumLength = 8, ErrorMessage = "Password must be between 8 and 100 characters.")]
         [DataType(DataType.Password)]
@@ -94,6 +100,7 @@ public class RegisterModel : PageModel
         {
             UserName = email,
             Email = email,
+            PhoneNumber = Input.PhoneNumber.Trim(),
             FullName = Input.FullName.Trim(),
             Location = string.IsNullOrWhiteSpace(Input.Location) ? string.Empty : Input.Location.Trim(),
             IsActive = true
